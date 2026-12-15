@@ -1,0 +1,9 @@
+<resources>
+    <color name="ink">#141414</color>
+    <color name="paper">#FFFFFF</color>
+    <color name="accent">#D93A24</color>
+    <color name="accent_dark">#FF5A43</color>
+    <color name="widget_bg">#141414</color>
+    <color name="widget_soft">#B8B6B0</color>
+    <color name="launcher_bg">#141414</color>
+</resources>

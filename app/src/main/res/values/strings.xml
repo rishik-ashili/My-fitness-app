@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Lean &amp; Chest Coach</string>
+    <string name="widget_name">Today\'s workout</string>
+    <string name="widget_desc">Calories left and today\'s workout</string>
+</resources>

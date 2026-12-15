@@ -1,0 +1,74 @@
+# Lean & Chest Coach (Android)
+
+Your trainer app as a native Android app. It has the same screens as the web version (Today, Plan, Food, Progress and Coach), plus a few things the web version couldn't do:
+
+- **AI coach on Gemini.** It logs meals and weight, swaps exercises, sets working weights and answers questions. It also estimates calories from a typed meal.
+- **Reminders.** Daily workout (skipped on rest days), weigh-in and food-log notifications at times you choose.
+- **Rest timer.** It rings and vibrates when your rest is over, even with the screen off.
+- **Home-screen widget.** It shows kcal left, protein, today's workout and exercises done, with a "+ Food" button.
+- **Works offline.** The 100 exercise demos, how-to steps, the Archivo font and the plan are all inside the app. Only the AI coach needs the internet.
+- **Private.** Logs stay in the app's own storage on your phone. Export and import a backup from Settings.
+- **Resources.** "Watch form videos on YouTube" on every exercise, and a Resources section on the Plan tab with lift tutorials, Indian food guides and the research sources.
+
+## Where to paste your Gemini API key
+
+Open the app, tap **Settings** at the top right, go to **AI coach (Gemini)**, paste your key and tap **Save** (or **Test key** to check it).
+
+- The key is encrypted with a key held in the Android Keystore and never leaves your phone except to call Google's Gemini API.
+- Get a key at https://aistudio.google.com/apikey.
+- The model defaults to `gemini-3.8-flash`. You can type another one, such as `gemini-3.5-flash-lite`, which costs less.
+- Don't put your key in this code or in any chat.
+
+## Build the APK
+
+### Option A: Android Studio (easiest)
+
+1. Install Android Studio (Ladybug or newer).
+2. Open this folder (File → Open → `LeanChestCoach`) and let Gradle sync.
+3. Connect your phone with USB debugging on and press **Run**, or use **Build → Build App Bundle(s) / APK(s) → Build APK(s)**. The APK lands in `app/build/outputs/apk/`.
+
+### Option B: GitHub, no Android Studio needed
+
+1. Create a private GitHub repo and push this folder to it.
+2. The workflow in `.github/workflows/build.yml` builds the APK on every push. You can also start it from the **Actions** tab with "Run workflow".
+3. Open the finished run and download **LeanChestCoach-apk**. Unzip it and copy the APK to your phone.
+
+### Install on the phone
+
+Open the APK on your phone. If Android asks, allow "Install unknown apps" for your file manager or browser. The release build is signed with the debug key so it installs directly. For the Play Store, make your own keystore.
+
+On first launch, allow notifications when asked. That happens when you save Settings on Android 13 and later.
+
+## Add the widget
+
+Touch and hold your home screen → **Widgets** → **Lean & Chest Coach** → drag "Today's workout" onto the screen.
+
+## Project layout
+
+```
+app/src/main/
+  assets/www/            the app's screens (index.html), exercise data (exdb.json),
+                         img/ (200 demo frames), fonts/ (Archivo)
+  java/ai/leanchest/coach/
+    MainActivity.java    WebView host: serves assets/www, handles back, files and screen insets
+    Bridge.java          window.Native: storage, Gemini calls, reminders, rest timer, widget, backup
+    Secrets.java         Keystore-encrypted API key
+    Reminders.java       daily alarms and notification channels
+    ReminderReceiver.java, BootReceiver.java
+    CoachWidget.java     home-screen widget
+    Plan.java            weekly rotation used by the widget and reminders
+  res/                   widget layout, icons, theme
+```
+
+- No third-party libraries: only the Android framework (minSdk 26, targetSdk 35).
+- Built with Android Gradle Plugin 8.7.3, Gradle 8.14.3 (wrapper included) and Java 17.
+
+## Notes
+
+- Calorie numbers are estimates. Workout burn comes from MET values in the 2024 Compendium of Physical Activities. Your targets are set in Settings (default 1,550 kcal and 145 g protein).
+- If you lose more than about 1.2 kg a week for two weeks, your lifts drop, or you feel dizzy, raise your calories. For pain or a medical condition, see a doctor or physiotherapist.
+
+## Credits
+
+- Exercise photos and steps: Free Exercise DB (https://github.com/yuhonas/free-exercise-db), public domain (Unlicense).
+- Archivo typeface: SIL Open Font License, licence in `assets/www/fonts/OFL-Archivo.txt`.

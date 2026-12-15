@@ -1,0 +1,236 @@
+package ai.leanchest.coach;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** What the page can ask of the phone. Exposed to JavaScript as window.Native. */
+final class Bridge {
+    private static final String DEFAULT_MODEL = "gemini-3.8-flash";
+    private final MainActivity act;
+    private final WebView web;
+    private final ExecutorService net = Executors.newFixedThreadPool(2);
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private Runnable restDone;
+
+    Bridge(MainActivity act, WebView web) {
+        this.act = act;
+        this.web = web;
+    }
+
+    // ---------- storage: one JSON file in the app's private folder ----------
+    private File stateFile() {
+        return new File(act.getFilesDir(), "state.json");
+    }
+
+    @JavascriptInterface
+    public synchronized String load() {
+        File f = stateFile();
+        if (!f.exists()) return "";
+        try (InputStream in = new FileInputStream(f)) {
+            return read(in);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    @JavascriptInterface
+    public synchronized boolean save(String json) {
+        File tmp = new File(act.getFilesDir(), "state.json.tmp");
+        try (OutputStream out = new FileOutputStream(tmp)) {
+            out.write(json.getBytes(StandardCharsets.UTF_8));
+            out.flush();
+        } catch (Exception e) {
+            return false;
+        }
+        return tmp.renameTo(stateFile());
+    }
+
+    // ---------- Gemini key and model ----------
+    @JavascriptInterface
+    public boolean hasKey() {
+        return Secrets.has(act);
+    }
+
+    @JavascriptInterface
+    public boolean setKey(String key) {
+        if (key == null || key.trim().length() < 20) return false;
+        try {
+            Secrets.save(act, key.trim());
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    @JavascriptInterface
+    public void clearKey() {
+        Secrets.clear(act);
+    }
+
+    @JavascriptInterface
+    public String getModel() {
+        return Plan.prefs(act).getString("model", DEFAULT_MODEL);
+    }
+
+    @JavascriptInterface
+    public void setModel(String model) {
+        if (model != null && model.matches("[a-z0-9.\\-]{3,60}")) Plan.prefs(act).edit().putString("model", model).apply();
+    }
+
+    /** Sends a generateContent request; the answer comes back through window.__gem(id, status, body). */
+    @JavascriptInterface
+    public void gemini(final String id, final String body) {
+        net.execute(() -> {
+            int code;
+            String text;
+            String key = Secrets.load(act);
+            if (key == null) {
+                code = 401;
+                text = "{\"error\":{\"message\":\"Add your Gemini API key in Settings.\"}}";
+            } else {
+                try {
+                    URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models/" + getModel() + ":generateContent");
+                    HttpURLConnection h = (HttpURLConnection) u.openConnection();
+                    h.setRequestMethod("POST");
+                    h.setConnectTimeout(20000);
+                    h.setReadTimeout(120000);
+                    h.setDoOutput(true);
+                    h.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                    h.setRequestProperty("x-goog-api-key", key);
+                    try (OutputStream out = h.getOutputStream()) {
+                        out.write(body.getBytes(StandardCharsets.UTF_8));
+                    }
+                    code = h.getResponseCode();
+                    InputStream in = code >= 400 ? h.getErrorStream() : h.getInputStream();
+                    text = in == null ? "" : read(in);
+                    h.disconnect();
+                } catch (Exception e) {
+                    code = 0;
+                    text = "{\"error\":{\"message\":" + JSONObject.quote("No connection: " + e.getMessage()) + "}}";
+                }
+            }
+            final String js = "window.__gem(" + JSONObject.quote(id) + "," + code + "," + JSONObject.quote(text) + ")";
+            main.post(() -> web.evaluateJavascript(js, null));
+        });
+    }
+
+    // ---------- reminders and notifications ----------
+    @JavascriptInterface
+    public String getReminders() {
+        return Reminders.get(act);
+    }
+
+    @JavascriptInterface
+    public void setReminders(String json) {
+        try {
+            new JSONObject(json);
+        } catch (Exception e) {
+            return;
+        }
+        Reminders.set(act, json);
+        askNotifications();
+    }
+
+    @JavascriptInterface
+    public String notificationState() {
+        if (Build.VERSION.SDK_INT < 33) return "granted";
+        return act.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED ? "granted" : "ask";
+    }
+
+    @JavascriptInterface
+    public void askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && act.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            main.post(() -> act.requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, MainActivity.NOTIF_REQ));
+        }
+    }
+
+    /** Rings when the rest between sets is over, also with the screen off. */
+    @JavascriptInterface
+    public void restTimer(int seconds) {
+        main.post(() -> {
+            if (restDone != null) main.removeCallbacks(restDone);
+            restDone = () -> {
+                vibrate(400);
+                ReminderReceiver.notify(act, 4242, Reminders.CH_TIMER, "Rest over", "Time for your next set.", "today");
+            };
+            main.postDelayed(restDone, Math.max(1, seconds) * 1000L);
+        });
+    }
+
+    @JavascriptInterface
+    public void cancelRest() {
+        main.post(() -> {
+            if (restDone != null) main.removeCallbacks(restDone);
+            restDone = null;
+        });
+    }
+
+    @JavascriptInterface
+    public void vibrate(int ms) {
+        Vibrator v = act.getSystemService(Vibrator.class);
+        if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(Math.min(ms, 1500), VibrationEffect.DEFAULT_AMPLITUDE));
+    }
+
+    // ---------- widget ----------
+    @JavascriptInterface
+    public void widget(String json) {
+        try {
+            new JSONObject(json);
+        } catch (Exception e) {
+            return;
+        }
+        Plan.prefs(act).edit().putString("summary", json).apply();
+        CoachWidget.refresh(act);
+    }
+
+    // ---------- backup ----------
+    @JavascriptInterface
+    public void share(final String text, final String title) {
+        main.post(() -> {
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                    .putExtra(Intent.EXTRA_SUBJECT, title)
+                    .putExtra(Intent.EXTRA_TEXT, text);
+            act.startActivity(Intent.createChooser(send, title));
+        });
+    }
+
+    @JavascriptInterface
+    public String version() {
+        return "1.0";
+    }
+
+    void shutdown() {
+        net.shutdown();
+        cancelRest();
+    }
+
+    private static String read(InputStream in) throws Exception {
+        ByteArrayOutputStream b = new ByteArrayOutputStream();
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+        return b.toString("UTF-8");
+    }
+}
