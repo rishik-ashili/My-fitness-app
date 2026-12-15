@@ -70,7 +70,8 @@ final class Bridge {
     // ---------- Gemini key and model ----------
     @JavascriptInterface
     public boolean hasKey() {
-        return Secrets.has(act);
+        // A key restored from a Google backup can't be decrypted on a new phone, so check that it opens.
+        return Secrets.has(act) && Secrets.load(act) != null;
     }
 
     @JavascriptInterface
@@ -218,7 +219,11 @@ final class Bridge {
 
     @JavascriptInterface
     public String version() {
-        return "1.0";
+        try {
+            return act.getPackageManager().getPackageInfo(act.getPackageName(), 0).versionName;
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     void shutdown() {

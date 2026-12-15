@@ -8,6 +8,13 @@ Your trainer app as a native Android app. It has the same screens as the web ver
 - **Home-screen widget.** It shows kcal left, protein, today's workout and exercises done, with a "+ Food" button.
 - **Works offline.** The 100 exercise demos, how-to steps, the Archivo font and the plan are all inside the app. Only the AI coach needs the internet.
 - **Private.** Logs stay in the app's own storage on your phone. Export and import a backup from Settings.
+- **The coach sees everything you log.** Gemini can look up every meal, set and weigh-in, and your chat is saved between sessions.
+
+## Your data and updates
+
+- Everything you log (food, sets, weights, settings, coach chat) is saved in one file in the app's private storage on your phone. It is not synced to a server.
+- **Updates keep your data.** Every build is signed with the same key (`app/debug.keystore`) and gets a higher version number, so a new APK installs over the old one and keeps everything.
+- **Uninstalling deletes the data.** Export a backup first (Settings → Your data). Android's own Google backup may also restore it on a new phone if backup is on, but you would need to paste your Gemini key again.
 - **Resources.** "Watch form videos on YouTube" on every exercise, and a Resources section on the Plan tab with lift tutorials, Indian food guides and the research sources.
 
 ## Where to paste your Gemini API key
