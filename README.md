@@ -10,6 +10,34 @@ Your trainer app as a native Android app. It has the same screens as the web ver
 - **Private.** Logs stay in the app's own storage on your phone. Export and import a backup from Settings.
 - **The coach sees everything you log.** Gemini can look up every meal, set and weigh-in, and your chat is saved between sessions.
 
+## Cloud backup (free, to your own private GitHub repo)
+
+1. Create a **private** repo, for example `fitness-data`, at https://github.com/new.
+2. Make a fine-grained token at https://github.com/settings/personal-access-tokens/new.
+   - Repository access: *Only select repositories*, then pick `fitness-data`.
+   - Permissions: *Contents*, set to *Read and write*.
+3. In the app, open **Settings → Cloud backup**, enter `your-name/fitness-data`, paste the token, then tap **Test** and **Save**.
+
+The app then backs up on its own when you leave it (at most every 15 minutes, only if something changed). **Back up now** does it straight away.
+
+- `backup/state.json` holds everything, and **Restore** uses it.
+- `days/YYYY/MM/YYYY-MM-DD.json` is one readable record per day.
+- `summary.csv` has one row per day and opens in Excel or Google Sheets.
+
+Every backup is a commit, so GitHub keeps a dated history. The token is encrypted on the phone with the Android Keystore.
+
+## The coach's context
+
+Every message to Gemini includes a summary of:
+
+- your profile and targets
+- today, with what's left to eat and which sets are done
+- the last 14 days
+- your recent best sets
+- things you asked it to remember
+
+It can also look up any day in the last year in full, or any single exercise's history. It saves lasting facts (injuries, preferences) to **Coach memory**, which you can review in Settings. Each day it writes a short coaching note on the Today screen.
+
 ## Your data and updates
 
 - Everything you log (food, sets, weights, settings, coach chat) is saved in one file in the app's private storage on your phone. It is not synced to a server.

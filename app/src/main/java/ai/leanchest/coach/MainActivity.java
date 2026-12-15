@@ -157,7 +157,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
-        web.evaluateJavascript("window.__flush && window.__flush()", null);
+        web.evaluateJavascript("window.__flush && window.__flush(); window.__autoBackup && window.__autoBackup()", null);
     }
 
     @Override

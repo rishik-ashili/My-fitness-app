@@ -137,6 +137,35 @@ final class Bridge {
         });
     }
 
+    // ---------- cloud backup to a private GitHub repo ----------
+    @JavascriptInterface
+    public String cloudConfig() {
+        return Cloud.config(act).toString();
+    }
+
+    @JavascriptInterface
+    public boolean setCloud(String repo, String branch, String token) {
+        return Cloud.set(act, repo == null ? null : repo.trim(), branch == null ? null : branch.trim(), token);
+    }
+
+    @JavascriptInterface
+    public void clearCloud() {
+        Cloud.clear(act);
+    }
+
+    /** op: "test", "backup" (payload = files JSON) or "restore" (payload = path). Answers via window.__cloud(id, status, text). */
+    @JavascriptInterface
+    public void cloud(final String id, final String op, final String payload) {
+        net.execute(() -> {
+            Cloud.Resp r;
+            if ("backup".equals(op)) r = Cloud.backup(act, payload);
+            else if ("restore".equals(op)) r = Cloud.restore(act, payload);
+            else r = Cloud.test(act);
+            final String js = "window.__cloud(" + JSONObject.quote(id) + "," + r.code + "," + JSONObject.quote(r.body == null ? "" : r.body) + ")";
+            main.post(() -> web.evaluateJavascript(js, null));
+        });
+    }
+
     // ---------- reminders and notifications ----------
     @JavascriptInterface
     public String getReminders() {
