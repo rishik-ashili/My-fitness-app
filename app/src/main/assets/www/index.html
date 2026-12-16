@@ -282,6 +282,14 @@ nav.tabs a:active span{transform:scale(.92)}
 /* finishing a workout */
 .confetti{position:fixed;top:38%;left:50%;width:9px;height:14px;border-radius:2px;z-index:40;pointer-events:none}
 input[type=checkbox]{accent-color:var(--dm)}
+/* warm-up and cool-down */
+.wico{display:grid!important;place-items:center;background:var(--dmS)!important;color:var(--dm)}
+.wrow{display:grid;grid-template-columns:64px minmax(0,1fr) 56px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.wrow:first-child{border-top:0}
+.wimg{border:0;background:transparent;padding:0;border-radius:10px;overflow:hidden;width:64px;height:48px}
+.wimg img,.wimg .ph{width:64px;height:48px;object-fit:cover;display:block;border-radius:10px}
+.wrow b{display:block;font-weight:700;line-height:1.25}.wrow small{display:block;font-size:13px;color:var(--mut)}.wrow small.wd{color:var(--dm);font-weight:700}
+.wline{font-size:13px;color:var(--mut);margin:2px 0 8px;line-height:1.4}
 #fabFood{display:none}#fabFood.on{display:inline-flex;animation:rise .35s var(--ease-out)}
 @media (prefers-reduced-motion:reduce){body::before,.hero .plate{animation:none!important}.sheet>div,.view{transition:none!important}}
 </style>
@@ -425,7 +433,7 @@ const MET={heavy:5.0,lift:3.5,core:3.0};
 const DEF={key:'profile',weight:72,height:178,age:22,bf:20,steps:'5-8k',rate:0.5,kcal:1550,diet:'egg',swaps:{},wts:{},startWeight:72,startDate:'2026-12-16',ts:0};
 const N=window.Native||null;
 let EX={},DAYS={},BASE_EX={},BASE_DAYS={},LIB=null,LIBI={},_dp=null,S={plan:null,planHist:[],prof:{...DEF},days:{},chat:[],notes:[],cloud:{last:0,dayTs:{}},tip:null,myFoods:[],recipes:[],pantry:[],ai:null,aiCache:{}},foodTab='log',xFilter='all',rcpOut=null,rMeal=null,rFit=true,view=TODAY(),exSlot=null,pending=[],addMode='describe',addMeal=null;
-const I={pen:'<svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',chev:'<svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px;color:var(--mut)"><path d="M9 6l6 6-6 6"/></svg>'};
+const I={warm:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.6.7-2.7 1.6-3.6.2 1.3.9 2.1 1.9 2.4C11 8 10.9 5.3 12 3z"/></svg>',cool:'<svg class="i" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/></svg>',pen:'<svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',chev:'<svg class="i" viewBox="0 0 24 24" style="width:20px;height:20px;color:var(--mut)"><path d="M9 6l6 6-6 6"/></svg>'};
 
 // ---------- foods (per serving: kcal, protein, carbs, fat) ----------
 const F=[
@@ -550,7 +558,7 @@ const dstyle=L=>`background:var(--h${L});color:var(--o${L})`;
 const dayLetter=d=>{const L=S.days[d]?.plan||rot()[pd(d).getDay()];return L==='R'||DAYS[L]?L:'R'};
 let ALTS={};
 function altsFor(id){if(ALTS[id])return ALTS[id];const m=EX[id]?.m?.[0],k=EX[id]?.met?'c':'s';
-  return ALTS[id]=Object.keys(BASE_EX).filter(x=>x!==id&&BASE_EX[x].m?.[0]===m&&(BASE_EX[x].met?'c':'s')===k).slice(0,5)}
+  return ALTS[id]=Object.keys(BASE_EX).filter(x=>x!==id&&!BASE_EX[x].w&&BASE_EX[x].m?.[0]===m&&(BASE_EX[x].met?'c':'s')===k).slice(0,5)}
 async function loadLib(){if(LIB)return LIB;try{const a=await(await fetch('lib.json')).json();LIB=a.map(([id,n,eq,m,c,l,st])=>({id,n,eq,m:m?m.split(','):[],c,l,s:st}));LIB.forEach(x=>LIBI[x.id]=x)}catch(e){LIB=[]}return LIB}
 const libKind=x=>x.c==='cardio'?'cardio':/powerlifting|olympic|strongman/.test(x.c)?'heavy':(x.m[0]==='abdominals'||x.c==='stretching')?'core':'lift';
 const UNIT={barbell:'kg total (bar + plates)',dumbbell:'kg each hand','e-z curl bar':'kg total',kettlebells:'kg',cable:'kg',machine:'kg'};
@@ -666,6 +674,73 @@ const thumb=(id,cls='th')=>{const u=imgSrc(id,0);return u?`<img class="${cls}" s
 const demo=id=>{const u=imgSrc(id,0);return u?`<div class="demo"><img src="${u}" alt="${esc(EX[id]?.n||'')}" onerror="this.parentNode.classList.add('ph');this.parentNode.innerHTML=''"><img src="${imgSrc(id,1)}" alt="" onerror="this.remove()"></div>`:`<div class="demo ph" role="img" aria-label="No photo for this exercise"></div>`};
 const restTxt=s=>s<60||s%30?s+' s':s/60+' min';
 
+// ---------- WARM-UP AND COOL-DOWN, built from the muscles each day trains ----------
+// Before lifting: a few minutes of easy cardio, dynamic moves for the day's muscles, then lighter ramp-up sets of the first lift.
+// After: short static stretches for the muscles worked (held stretches fit best after training, not before heavy sets).
+const M=(id,n,dose,cue)=>({id,n,dose,cue});
+const WM={
+ push:[M('Arm_Circles','Arm circles','10 forward, 10 back','Start small and let the circles grow. Loosens the shoulders for pressing.'),
+       M('Dynamic_Chest_Stretch','Dynamic chest stretch','10 reps','Swing your arms wide open, then hug across. Go a little further each rep.'),
+       M('Band_Pull_Apart','Band pull-apart','15 reps, light band','Pull the band to your chest and squeeze your shoulder blades. Keeps the shoulders healthy on presses.')],
+ pull:[M('Dynamic_Back_Stretch','Dynamic back stretch','10 reps','Reach across and down, turning through your upper back.'),
+       M('Scapular_Pull-Up','Scapular pull-up','8 reps','Hang from the bar and pull your shoulder blades down without bending your arms.'),
+       M('Cat_Stretch','Cat-cow','8 slow reps','On all fours, round your back, then arch it, one segment at a time.')],
+ legs:[M('Bodyweight_Squat','Bodyweight squat','12 reps','Full depth, slow on the way down, quick up.'),
+       M('Worlds_Greatest_Stretch',"World's greatest stretch",'3 each side','Lunge, drop the elbow to your instep, then rotate that arm to the ceiling.'),
+       M('Front_Leg_Raises','Leg swings','10 each leg','Hold something steady and swing the leg front to back, a bit higher each time.'),
+       M('Single_Leg_Glute_Bridge','Single-leg glute bridge','8 each side','Drive through the heel and squeeze the glute at the top for a second.')],
+ core:[M('Torso_Rotation','Torso rotations','10 each side','Turn from the ribs with your hips square.'),
+       M('Cat_Stretch','Cat-cow','8 slow reps','Round, then arch, slowly.')]};
+const CD={Chest:M('Chest_And_Front_Of_Shoulder_Stretch','Doorway chest stretch','30 s each side','Forearm on a door frame, step through until you feel the chest open.'),
+ Shoulders:M('Shoulder_Stretch','Cross-body shoulder stretch','30 s each side','Pull the arm across your chest just below the elbow.'),
+ Triceps:M('Triceps_Stretch','Overhead triceps stretch','30 s each side','Hand down your back, gently press the elbow with the other hand.'),
+ Back:M('Overhead_Lat','Overhead lat stretch','30 s each side','Reach up and over to the side until you feel the side of your back.'),
+ Biceps:M('Standing_Biceps_Stretch','Biceps stretch','30 s','Hands behind you, palms down, lift gently.'),
+ Quads:M('Quad_Stretch','Standing quad stretch','30 s each side','Heel to glute, knees together, hips pushed slightly forward.'),
+ Hamstrings:M('Hamstring_Stretch','Hamstring stretch','30 s each side','Long back, hinge at the hips toward a straight leg.'),
+ Glutes:M('Seated_Glute','Figure-four glute stretch','30 s each side','Ankle over the opposite knee, lean forward with a straight back.'),
+ Calves:M('Calf_Stretch_Hands_Against_Wall','Wall calf stretch','30 s each side','Back heel down, lean into the wall.'),
+ Core:M('Childs_Pose',"Child's pose",'45 s','Sit back on your heels, arms long, breathe into your lower back.')};
+const MOBILITY=[M('Cat_Stretch','Cat-cow','8 slow reps','Round, then arch, one segment at a time.'),CD.Core,
+ M('Worlds_Greatest_Stretch',"World's greatest stretch",'3 each side','Lunge, elbow to instep, rotate the arm up.'),
+ M('Kneeling_Hip_Flexor','Kneeling hip-flexor stretch','30 s each side','Tuck the pelvis and shift forward. Sitting all day tightens these.'),CD.Hamstrings,CD.Chest];
+const REGION={Chest:'push',Shoulders:'push',Triceps:'push',Back:'pull',Biceps:'pull',Quads:'legs',Hamstrings:'legs',Glutes:'legs',Calves:'legs',Core:'core'};
+function dayGroups(L,d){const V={};for(const it of items(L,d)){if(it.kind==='cardio')continue;const g=GROUP[EX[it.id]?.m?.[0]];if(g)V[g]=(V[g]||0)+it.sets}return Object.entries(V).sort((a,b)=>b[1]-a[1]).map(x=>x[0])}
+const roundTo=(v,inc)=>Math.round(v/inc)*inc;
+const warmOn=()=>S.prof.warmOn!==false,coolOn=()=>S.prof.coolOn!==false;
+function warmup(L,d=view){if(L==='R'||!warmOn())return null;const gs=dayGroups(L,d);if(!gs.length)return null;
+  const regs=[...new Set(gs.map(g=>REGION[g]))],moves=[],add=m=>{if(m&&!moves.some(x=>x.id===m.id))moves.push(m)};
+  moves.push(regs[0]==='legs'?M('Bicycling_Stationary','Easy bike','3 min','Easy pace: warm and breathing a little faster, not tired.'):M('Walking_Treadmill','Brisk walk or easy jog','3 min','Easy pace: warm and breathing a little faster, not tired.'));
+  WM[regs[0]].slice(0,regs[0]==='core'?2:3).forEach(add);
+  for(const r of regs.slice(1)){if(moves.length>=5)break;add(WM[r][0])}
+  const it=items(L,d).find(x=>(x.kind==='heavy'||x.kind==='lift')&&x.u&&suggest(x).w>0);let ramp=null;
+  if(it){const w=suggest(it).w,inc=it.inc||2.5;ramp={name:it.name,u:it.u,sets:[[0.5,8],[0.75,4]].map(([f,r])=>({w:Math.max(inc,roundTo(w*f,inc)),r}))}}
+  return{kind:'warm',title:'Warm-up',groups:gs.slice(0,3),moves,ramp,mins:Math.round(3+(moves.length-1)*1.2+(ramp?3:0))}}
+function cooldown(L,d=view){if(!coolOn())return null;if(L==='R')return{kind:'cool',title:'Mobility',groups:[],moves:MOBILITY,ramp:null,mins:8};
+  const gs=dayGroups(L,d).slice(0,3);if(!gs.length)return null;return{kind:'cool',title:'Cool-down',groups:gs,moves:gs.map(g=>CD[g]),ramp:null,mins:gs.length+1}}
+const wKeys=w=>[...w.moves.map((_,i)=>'m'+i),...(w.ramp?.sets||[]).map((_,i)=>'r'+i)];
+const wDone=(d,w)=>{if(!w)return false;const s=S.days[d]?.[w.kind]||[];return wKeys(w).every(k=>s.includes(k))};
+const wCount=(d,w)=>{const s=S.days[d]?.[w.kind]||[];return wKeys(w).filter(k=>s.includes(k)).length};
+function exSeq(){const L=dayLetter(view),its=items(L);return[...(warmup(L)?['WARM']:[]),...its.map(i=>i.slot),...(cooldown(L)?['COOL']:[])]}
+const groupTxt=g=>g.length?g.map(x=>x.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1'):'';
+function renderSpecial(kind){const L=dayLetter(view),w=kind==='WARM'?warmup(L):cooldown(L);if(!w){closeEx();return}
+  const done=S.days[view]?.[w.kind]||[],q=exSeq(),i=q.indexOf(kind);
+  $('#exTitle').textContent=w.title;$('#exSwap').style.visibility='hidden';
+  const tk=k=>`<button class="tick" data-wtick="${k}" aria-pressed="${done.includes(k)}" aria-label="Done">${I.check}</button>`;
+  $('#exBody').innerHTML=`<div class="row" style="gap:12px;margin-top:6px"><span class="badge wico" style="width:48px;height:48px;border-radius:14px">${w.kind==='warm'?I.warm:I.cool}</span><div><h2>${w.title}</h2><p class="sm mut" style="margin:2px 0 0">About ${w.mins} min${w.groups.length?', for your '+groupTxt(w.groups):''}</p></div></div>
+    <p class="cue">${w.kind==='warm'?'Moving warm-ups raise muscle temperature and rehearse today\'s movements. Keep it easy: you should finish warmer, not tired.':w.title==='Mobility'?'A gentle routine for rest days. Move slowly and breathe.':'Hold each stretch gently and breathe. Held stretches fit best after training, when they don\'t affect your strength.'}</p>
+    <div class="card" style="padding:4px 14px">${w.moves.map((m,j)=>`<div class="wrow"><button class="wimg" data-wex="${m.id}" aria-label="How to do ${esc(m.n)}">${thumb(m.id,'')}</button><span><b>${esc(m.n)}</b><small class="wd">${esc(m.dose)}</small><small>${esc(m.cue)}</small></span>${tk('m'+j)}</div>`).join('')}</div>
+    ${w.ramp?`<h3 style="margin:16px 4px 6px">Ramp-up sets</h3><p class="sm mut" style="margin:0 4px 8px">Lighter sets of ${esc(w.ramp.name)} before your working weight. Rest about a minute.</p>
+      <div class="card" style="padding:4px 14px">${w.ramp.sets.map((r,j)=>`<div class="wrow" style="grid-template-columns:minmax(0,1fr) 56px"><span><b>${r.r} reps at ${r.w} kg</b><small>${j?'About three quarters':'About half'} of your working weight, ${esc(w.ramp.u)}</small></span>${tk('r'+j)}</div>`).join('')}</div>`:''}
+    <button class="btn tone wide" data-wall style="margin-top:12px">${wDone(view,w)?'All done':'Mark all done'}</button>
+    ${w.kind==='warm'?'<p class="xs mut" style="margin:10px 4px 0">You can turn the warm-up or cool-down off on the Plan tab.</p>':''}`;
+  $('#exPrev').disabled=i<=0;$('#exNext').textContent=kind==='WARM'?'Start exercises':(S.days[view]?.done?'Done':'Finish workout')}
+function wTick(k,all){const L=dayLetter(view),w=exSlot==='WARM'?warmup(L):cooldown(L);if(!w)return;const x=touchDay(),s=x[w.kind]??=[];
+  if(all){x[w.kind]=wKeys(w)}else{const i=s.indexOf(k);if(i>=0)s.splice(i,1);else{s.push(k);if(k[0]==='r'&&s.filter(z=>z[0]==='r').length<w.ramp.sets.length)startRest(60)}}
+  saveDay();renderEx();if(!all&&(x[w.kind]||[]).includes(k)){const b=$(`#exBody [data-wtick="${k}"]`);if(b)b.classList.add('just');try{N&&N.vibrate(12)}catch(e){}}
+  if(wDone(view,w))toast(w.title+' done');syncWidget()}
+function moveSheet(id){const ex=EX[id]||{};sheet(`${demo(id)}<h2 style="margin-top:12px">${esc(ex.n||id)}</h2><ol class="steps" style="margin-top:10px">${(ex.s||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol><a class="btn line wide" href="https://www.youtube.com/results?search_query=${encodeURIComponent((ex.n||id)+' how to')}">Watch videos</a>`)}
+
 // ---------- TODAY ----------
 function weekRow(){const base=pd(view);const mon=new Date(base);mon.setDate(base.getDate()-((base.getDay()+6)%7));
   $('#week').innerHTML=[...Array(7)].map((_,i)=>{const d=new Date(mon);d.setDate(mon.getDate()+i);const k=ymd(d),L=dayLetter(k);
@@ -694,28 +769,29 @@ async function genTip(force){if(tipBusy||!coachReady())return;if(!force&&S.tip?.
   try{const r=await gemini("Write today's coaching note for him in 3 or 4 short sentences, plain text, no lists or headings. Cover: the focus for today's session with one or two specific lifts and loads from his data (or recovery if it's a rest day); what to eat for the rest of today given the calories and protein he has left; and one honest observation from his last two weeks. If there is little data yet, tell him what to log first.",{system:coachSystem(),quick:true,max:700});
     S.tip={date:TODAY(),text:r.text};persist()}catch(e){S.tip=null;const x=$('#tipText');if(x)x.textContent='Couldn\'t write a note: '+String(e.message).slice(0,120)}
   tipBusy=false;if(S.tip?.date===TODAY()){const x=$('#tipText');if(x)x.textContent=S.tip.text}}
+const srow=(slot,icon,name,meta,dn,k)=>`<button class="xr" data-open-ex="${slot}"><span class="th wico" style="width:64px;height:48px;border-radius:10px">${icon}</span><span><b>${name}</b><small>${esc(meta)}</small></span><span class="st ${dn?'on':''}" aria-label="${dn?'Done':'Not done'}">${dn?I.check.replace('class="i"','class="i" style="width:18px;height:18px"'):k||''}</span></button>`;
 function barbell(its,d){const was=PLATES[d],now=new Set(its.filter(it=>isDone(d,it)).map(it=>it.slot));PLATES[d]=now;
   const pl=it=>{const on=now.has(it.slot),pop=on&&was&&!was.has(it.slot);return`<i class="${on?'on':''}${pop?' pop':''}" style="height:${it.kind==='heavy'?100:it.kind==='lift'?80:it.kind==='core'?60:42}%"></i>`},h=Math.ceil(its.length/2);
   return`<div class="bb" aria-hidden="true"><b class="sv"></b><span class="pl l">${its.slice(0,h).map(pl).join('')}</span><b class="cl"></b><b class="br"></b><b class="cl"></b><span class="pl r">${its.slice(h).map(pl).join('')}</span><b class="sv"></b></div>`}
 function todayPage(){const L=dayLetter(view),its=items(L),n=its.filter(it=>isDone(view,it)).length,x=S.days[view];
   $('#tDate').textContent=view===TODAY()?'Today':fmtDate(view,{weekday:'long',day:'numeric',month:'short'});
   weekRow();$('#sumT').innerHTML=summaryCard(view);tipCard();
-  const next=its.find(it=>!isDone(view,it)),wd=fmtDate(view,{weekday:'long'});
+  const next=its.find(it=>!isDone(view,it)),wd=fmtDate(view,{weekday:'long'}),W=warmup(L),C=cooldown(L),wdn=wDone(view,W),cdn=wDone(view,C);
   $('#hero').innerHTML=PLATE_SVG+(L==='R'?`<div class="ht"><span>${wd}</span><span>Rest day</span></div><h2>Rest and recover</h2><p>An easy 30 to 45 minute walk, 10 minutes of stretching and 8 to 10 thousand steps. Sleep 7 to 9 hours.</p>
       <button class="btn" data-open-ex="${its[0].slot}" style="margin-top:16px">${isDone(view,its[0])?'Walk logged':'Log your walk'}</button>`
    :`<div class="ht"><span>${wd}, Day ${L}</span><span class="num">${n} of ${its.length} done</span></div><h2>${esc(DAYS[L].name)}</h2>
     <p>${its.length} exercises, about ${r0(dayMins(L)/5)*5} min and ${r0(dayKcal(L))} kcal</p>${barbell(its,view)}
-    ${x?.done?`<button class="btn" data-open-ex="${its[0].slot}">Finished, about ${r0(doneKcal(view))} kcal. Review</button>`:`<button class="btn" data-open-ex="${(next||its[0]).slot}">${n?'Continue with '+esc(next?next.name:its[0].name):'Start workout'}</button>`}`);
+    ${x?.done?`<button class="btn" data-open-ex="${its[0].slot}">Finished, about ${r0(doneKcal(view))} kcal. Review</button>`:`<button class="btn" data-open-ex="${W&&!wdn&&!n?'WARM':(next||its[0]).slot}">${W&&!wdn&&!n?'Start with the warm-up':n?'Continue with '+esc(next?next.name:its[0].name):'Start workout'}</button>`}`);
   $('#wkCard').innerHTML=`<div class="wkh"><h3>${L==='R'?'Recovery':'Exercises'}</h3><span class="pill num">${n}/${its.length}</span></div>
-    <div class="xl">${its.map(it=>{const k=okCount(view,it),dn=k>=need(it),sg=suggest(it);
-      return`<button class="xr" data-open-ex="${it.slot}">${thumb(it.id,'')}<span><b>${esc(it.name)}</b><small>${it.kind==='cardio'?esc(it.reps):`${it.sets} × ${esc(it.reps)}${it.u&&sg.w?`, ${sg.w} kg`:''}`}</small></span><span class="st ${dn?'on':''}" aria-label="${dn?'Done':k+' of '+need(it)+' sets'}">${dn?I.check.replace('class="i"','class="i" style="width:18px;height:18px"'):k||''}</span></button>`}).join('')}</div>
+    <div class="xl">${W?srow('WARM',I.warm,'Warm-up',`About ${W.mins} min: ${W.moves.length} moves${W.ramp?' and 2 ramp-up sets':''}`,wdn,wCount(view,W)):''}${its.map(it=>{const k=okCount(view,it),dn=k>=need(it),sg=suggest(it);
+      return`<button class="xr" data-open-ex="${it.slot}">${thumb(it.id,'')}<span><b>${esc(it.name)}</b><small>${it.kind==='cardio'?esc(it.reps):`${it.sets} × ${esc(it.reps)}${it.u&&sg.w?`, ${sg.w} kg`:''}`}</small></span><span class="st ${dn?'on':''}" aria-label="${dn?'Done':k+' of '+need(it)+' sets'}">${dn?I.check.replace('class="i"','class="i" style="width:18px;height:18px"'):k||''}</span></button>`}).join('')}${C?srow('COOL',I.cool,C.title==='Mobility'?'Mobility':'Cool-down stretches',`About ${C.mins} min, ${C.moves.length} stretches${C.title==='Mobility'?'':', optional'}`,cdn,wCount(view,C)):''}</div>
     <p class="xs mut" style="margin:12px 0 6px">Doing a different session today?</p>
     <div class="scroll">${[...liveDays(),'R'].map(l=>`<button class="chip" data-plan="${l}" aria-pressed="${l===L}">${l==='R'?'Rest':'Day '+l+', '+esc(dname(l))}</button>`).join('')}</div>`}
 
 // ---------- EXERCISE VIEW ----------
 function openEx(slot){exSlot=slot;$('#exv').classList.add('on');renderEx();$('#exBody').scrollTop=0}
 function closeEx(){$('#exv').classList.remove('on');exSlot=null;render()}
-function renderEx(){const L=dayLetter(view),its=items(L),idx=its.findIndex(i=>i.slot===exSlot);if(idx<0){closeEx();return}
+function renderEx(){if(exSlot==='WARM'||exSlot==='COOL'){renderSpecial(exSlot);return}const L=dayLetter(view),its=items(L),idx=its.findIndex(i=>i.slot===exSlot);if(idx<0){closeEx();return}
   const it=its[idx],s=S.days[view]?.sets[it.slot]||null,sg=suggest(it),ex=EX[it.id]||{s:[],m:[]};
   $('#exTitle').textContent=`${idx+1} of ${its.length}`;$('#exSwap').style.visibility=it.alts?.length?'visible':'hidden';
   const rows=it.kind==='cardio'
@@ -730,8 +806,8 @@ function renderEx(){const L=dayLetter(view),its=items(L),idx=its.findIndex(i=>i.
     <div class="sets">${rows}</div>
     <details><summary>How to do it</summary><ol class="steps">${(ex.s||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p class="xs mut" style="margin:0 0 12px">Stop if you feel sharp or joint pain, and get it checked.</p></details>
     <div class="row" style="margin-top:12px;flex-wrap:wrap"><a class="btn line" href="https://www.youtube.com/results?search_query=${encodeURIComponent(it.name.replace(/\(.*?\)/g,'')+' proper form')}">Watch form videos</a>${it.from?`<button class="btn line" data-unswap>Back to ${esc(it.from)}</button>`:''}</div>`;
-  $('#exPrev').disabled=idx===0;
-  const last=idx===its.length-1;$('#exNext').textContent=last?(S.days[view]?.done?'Done':'Finish workout'):'Next exercise'}
+  const q=exSeq(),qi=q.indexOf(exSlot);$('#exPrev').disabled=qi<=0;
+  $('#exNext').textContent=q[qi+1]==='COOL'?(L==='R'?'Mobility':'Cool-down'):qi===q.length-1?(S.days[view]?.done?'Done':'Finish workout'):'Next exercise'}
 function tick(i){const L=dayLetter(view),it=items(L).find(x=>x.slot===exSlot);if(!it)return;const x=touchDay();
   const s=x.sets[it.slot]??={id:it.id,s:[]};s.id=it.id;s.s[i]??={};
   $$(`#exBody input[data-i="${i}"]`).forEach(inp=>s.s[i][inp.dataset.f]=inp.value);
@@ -743,7 +819,7 @@ function tick(i){const L=dayLetter(view),it=items(L).find(x=>x.slot===exSlot);if
   renderEx();if(s.s[i].ok){const b=$(`#exBody [data-tick="${i}"]`);if(b)b.classList.add('just');try{N&&N.vibrate(12)}catch(e){}}if(s.s[i].ok&&ok>=need(it))toast('Exercise done');syncWidget()}
 
 // ---------- PLAN ----------
-const WHY=[['Belly fat goes last','You can\'t fully choose where fat comes off. The calorie deficit does most of the work; a 2023 trial found a little extra belly-fat loss when ab work is paired with cardio, so you do both every session.'],
+const WHY=[['Warm up, then stretch after','A short warm-up of easy cardio, moving stretches and lighter sets of your first lift prepares joints and muscles and lets you lift better. Long held stretches right before heavy lifting can briefly reduce strength, so those come after training instead.'],['Belly fat goes last','You can\'t fully choose where fat comes off. The calorie deficit does most of the work; a 2023 trial found a little extra belly-fat loss when ab work is paired with cardio, so you do both every session.'],
  ['Chest three times a week','Training a muscle twice a week grows it more than once. A 30° incline hits the upper chest hardest, and pec deck and cable crossovers rival the bench press.'],
  ['Lift heavy while dieting','Lifting plus high protein keeps muscle in a deficit. Stop sets 1–2 reps short of failure and add weight when every set reaches the top of the range.'],
  ['Both kinds of cardio','Intervals and steady cardio burn similar fat; intervals take less time. You do one interval day and two steady days per rotation, plus 8–10k steps.'],
@@ -766,8 +842,12 @@ function planPage(){const p=plan(),R=rot(),now=pd(TODAY()),mon=new Date(now);mon
   $('#dCount').textContent=liveDays().length+' of 6';
   $('#planDays').innerHTML=liveDays().map(L=>{const wd=R.map((x,i)=>x===L?DN[i]:null).filter(Boolean);
     return`<div class="card dcard"><div class="dh"><span class="badge" style="${dstyle(L)}">${L}</span><button class="dt" data-dayedit="${L}"><b>${esc(DAYS[L].name)}</b><small>${wd.length?wd.join(', '):'Not in your week yet'}. ${dmeta(L)}</small></button><button class="ib" data-dayedit="${L}" aria-label="Rename or remove Day ${L}">${I.pen}</button></div>
+     ${(()=>{const W=warmup(L,TODAY()),C=cooldown(L,TODAY());return W||C?`<p class="wline">${W?'<b>Warm-up:</b> '+esc(W.moves.slice(1).map(m=>m.n).join(', '))+(W.ramp?', ramp-up sets':'')+'. ':''}${C?'<b>Cool-down:</b> '+esc(C.moves.map(m=>m.n.toLowerCase()).join(', '))+'.':''}</p>`:''})()}
      <div class="xl">${items(L,TODAY()).map(it=>`<button class="xr" data-itedit="${it.slot}" style="grid-template-columns:64px minmax(0,1fr) 24px">${thumb(it.id,'')}<span><b>${esc(it.name)}</b><small>${esc(detail(it))}</small></span>${I.chev}</button>`).join('')}</div>
-     <button class="btn tone wide" data-addex="${L}" style="margin-top:8px">${I.plus}Add exercise</button></div>`}).join('')+(liveDays().length<6?`<button class="btn line wide" data-addday style="margin-bottom:4px">${I.plus}Add a workout day</button>`:'');
+     <button class="btn tone wide" data-addex="${L}" style="margin-top:8px">${I.plus}Add exercise</button></div>`}).join('')+(liveDays().length<6?`<button class="btn line wide" data-addday style="margin-bottom:12px">${I.plus}Add a workout day</button>`:'')+
+    `<div class="card"><h3>Warm-up and cool-down</h3><p class="sm mut" style="margin:4px 0 6px">Built for each day from the muscles it trains: 3 minutes of easy cardio, moving stretches and two lighter ramp-up sets before, a few held stretches after. Rest days get a short mobility routine.</p>
+     <label class="sw" style="grid-template-columns:minmax(0,1fr) 52px"><span>Warm-up before each workout</span><input type="checkbox" data-wtog="warmOn" ${warmOn()?'checked':''}></label>
+     <label class="sw" style="grid-template-columns:minmax(0,1fr) 52px"><span>Cool-down stretches after</span><input type="checkbox" data-wtog="coolOn" ${coolOn()?'checked':''}></label></div>`;
   const H=S.planHist||[];
   $('#planLog').innerHTML=H.length||S.plan?`<div class="sec">Plan changes</div><div class="card">${H.slice(0,5).map(h=>`<div class="chg"><b>${h.by==='coach'?'Coach':'You'}</b> <span class="sm mut">${ago(h.at)}</span><p>${esc(h.changes.slice(0,3).join('. '))}${h.changes.length>3?`, and ${h.changes.length-3} more`:''}</p></div>`).join('')}
     <div class="row" style="margin-top:12px">${H.length?'<button class="btn tone" data-undo style="flex:1">Undo last change</button>':''}${S.plan?'<button class="btn line" data-reset style="flex:1">Reset to original</button>':''}</div></div>`:'';
@@ -812,7 +892,7 @@ async function libSheet(L,replace){sheet(`<h2>${replace?'Replace with':'Add to D
   const draw=()=>{if(!$('#lres'))return;const toks=libQ.toLowerCase().split(/\s+/).filter(Boolean),m=libG&&MUSCLE_OF[libG];
     $('#lg').innerHTML=GROUPS.map(g=>`<button class="chip" data-lg="${g}" aria-pressed="${g===libG}">${g}</button>`).join('');
     let l=LIB.filter(x=>(!m||GROUP[x.m[0]]===libG)&&toks.every(t=>(x.n+' '+x.eq).toLowerCase().includes(t)));
-    l.sort((a,b)=>(BASE_EX[b.id]?1:0)-(BASE_EX[a.id]?1:0)||(a.c==='stretching')-(b.c==='stretching'));
+    l.sort((a,b)=>(a.c==='stretching')-(b.c==='stretching')||(BASE_EX[b.id]?1:0)-(BASE_EX[a.id]?1:0));
     $('#lres').innerHTML=l.slice(0,40).map(x=>`<button class="xr" data-lpick="${esc(x.id)}" style="grid-template-columns:64px minmax(0,1fr)">${thumb(x.id,'')}<span><b>${esc(x.n)}</b><small>${esc(x.m.join(', '))}, ${esc(x.eq)}${BASE_EX[x.id]?'':', photo online'}</small></span></button>`).join('')||'<p class="sm mut">Nothing matches. Create your own below.</p>';
     $$('[data-lg]').forEach(b=>b.onclick=()=>{libG=libG===b.dataset.lg?null:b.dataset.lg;draw()});
     $$('[data-lpick]').forEach(b=>b.onclick=()=>{const id=b.dataset.lpick;doEdit([replace?{op:'replace',slot:replace,id}:{op:'add',day:L,id}],replace?'Replaced an exercise':'Added an exercise',replace?'Replaced':'Added to Day '+L)})};
@@ -1080,7 +1160,7 @@ const TOOLS=()=>[
  {name:'set_working_weight',description:'Set the working load in kg for an exercise id.',inputSchema:{type:'object',properties:{id:{type:'string'},kg:{type:'number'}},required:['id','kg']},execute:({id,kg:w})=>{if(!EX[id])throw new Error('unknown id');S.prof.ovr??={};S.prof.ovr[id]=w;S.prof.wts[id]=w;saveProf();render();return{ok:true}}},
  {name:'update_profile',description:'Change profile values: body_fat_pct, daily_kcal (1200-4000), diet (veg, egg, nonveg), steps (<5k, 5-8k, 8-11k, >11k), height_cm, age.',inputSchema:{type:'object',properties:{body_fat_pct:{type:'number'},daily_kcal:{type:'number'},diet:{type:'string'},steps:{type:'string'},height_cm:{type:'number'},age:{type:'number'}}},
   execute:(o)=>{const p=S.prof;if(o.body_fat_pct)p.bf=o.body_fat_pct;if(o.daily_kcal>=1200&&o.daily_kcal<=4000)p.kcal=Math.round(o.daily_kcal);if(MP[o.diet])p.diet=o.diet;if(STEPF[o.steps])p.steps=o.steps;if(o.height_cm)p.height=o.height_cm;if(o.age)p.age=o.age;saveProf();render();return{ok:true,targets:targets()}}}];
-const SYS=`You are the user's personal trainer and sports nutritionist inside their fitness app. He is a 22-year-old Indian man training 6 days a week, ~1.5 h a day, to lose body fat (mainly belly) and build his chest. Each request includes a CONTEXT summary of his profile, targets, today, the last 14 days, recent lifts and things he asked you to remember, so you already know his situation: use it. For more detail call get_history (any day, up to a year: every food, every set, weight) or get_exercise_history (one lift). Never guess at his data; look it up. When he tells you something lasting (an injury, a food he avoids, a schedule change, a goal), save it with remember; remove it with forget when it no longer applies. Don't save one-off details. Use the tools to act (log or delete food, log weight, swap exercises, set loads, update profile) when he asks or clearly implies it, then say what you changed. His workout plan is fully editable with edit_plan: up to 6 workout days (A-F), any weekly schedule, any exercises. When he asks for a new workout or plan change, design it from evidence: 10-20 hard sets per muscle per week (more for his focus muscles), compound lifts first, 6-12 reps for growth, 2 reps in reserve, sessions near 75-90 minutes including cardio, and each muscle trained twice a week. Prefer exercises from find_exercises (they have photos and steps); use new_exercise only if nothing fits. Make every change in one edit_plan call, then list what changed in a few short lines. If he only asks for ideas or a review, describe them and ask before changing anything. Be direct and practical, use Indian foods and portions (katori, roti), keep answers short enough for a phone screen, no markdown headings or tables. Be honest: fat loss is whole-body and belly fat usually goes last; never promise spot reduction. He chose a 1,500-1,600 kcal target, a large deficit: respect it, never suggest eating less, keep protein near target, and if weight falls faster than 1.2 kg a week for 2 weeks, lifts drop, or he feels dizzy or exhausted, suggest raising calories by 150-250. Protein mainly from food, at most 1 scoop of whey a day. For pain, injury, dizziness or a medical condition, tell him to stop that exercise and see a doctor or physiotherapist. No medication or supplement doses beyond whey and creatine basics.`;
+const SYS=`You are the user's personal trainer and sports nutritionist inside their fitness app. He is a 22-year-old Indian man training 6 days a week, ~1.5 h a day, to lose body fat (mainly belly) and build his chest. Each request includes a CONTEXT summary of his profile, targets, today, the last 14 days, recent lifts and things he asked you to remember, so you already know his situation: use it. For more detail call get_history (any day, up to a year: every food, every set, weight) or get_exercise_history (one lift). Never guess at his data; look it up. When he tells you something lasting (an injury, a food he avoids, a schedule change, a goal), save it with remember; remove it with forget when it no longer applies. Don't save one-off details. Use the tools to act (log or delete food, log weight, swap exercises, set loads, update profile) when he asks or clearly implies it, then say what you changed. Every workout starts with an automatic warm-up (3 min easy cardio, dynamic moves for that day's muscles, 2 ramp-up sets of the first lift) and ends with optional held stretches; rest days get a mobility routine. Don't add separate warm-up exercises to the plan. His workout plan is fully editable with edit_plan: up to 6 workout days (A-F), any weekly schedule, any exercises. When he asks for a new workout or plan change, design it from evidence: 10-20 hard sets per muscle per week (more for his focus muscles), compound lifts first, 6-12 reps for growth, 2 reps in reserve, sessions near 75-90 minutes including cardio, and each muscle trained twice a week. Prefer exercises from find_exercises (they have photos and steps); use new_exercise only if nothing fits. Make every change in one edit_plan call, then list what changed in a few short lines. If he only asks for ideas or a review, describe them and ask before changing anything. Be direct and practical, use Indian foods and portions (katori, roti), keep answers short enough for a phone screen, no markdown headings or tables. Be honest: fat loss is whole-body and belly fat usually goes last; never promise spot reduction. He chose a 1,500-1,600 kcal target, a large deficit: respect it, never suggest eating less, keep protein near target, and if weight falls faster than 1.2 kg a week for 2 weeks, lifts drop, or he feels dizzy or exhausted, suggest raising calories by 150-250. Protein mainly from food, at most 1 scoop of whey a day. For pain, injury, dizziness or a medical condition, tell him to stop that exercise and see a doctor or physiotherapist. No medication or supplement doses beyond whey and creatine basics.`;
 function contextPack(){const t=targets(),f=forecast(),today=TODAY(),L=dayLetter(today),out=[];
   out.push(`Profile: ${kg()} kg now (started ${S.prof.startWeight} kg on ${S.prof.startDate}), ${S.prof.height} cm, ${S.prof.age} years, about ${S.prof.bf}% body fat, diet: ${S.prof.diet}, steps outside gym: ${S.prof.steps}.`);
   out.push(`Targets: ${t.kcal} kcal, protein ${t.prot} g, carbs ${t.carb} g, fat ${t.fat} g. Maintenance about ${r0(t.tdee)} kcal. Forecast ${r1(f.wEnd)} kg by ${ymd(f.end)} (${r1(f.perDay*7)} kg a week, from ${f.src}).`);
@@ -1223,12 +1303,12 @@ function syncWidget(){if(!N)return;const d=TODAY(),L=dayLetter(d),t=targets(),e=
   try{N.widget(JSON.stringify({date:d,day:L,title:L==='R'?'Rest day, easy walk':`Day ${L}, ${dname(L)}`,name:dname(L),col:DAYHEX[L][0],on:DAYHEX[L][1],
     target:t.kcal,protTarget:t.prot,carbTarget:t.carb,fatTarget:t.fat,eaten:r0(e.k),protein:r0(e.p),carbs:r0(e.c),fat:r0(e.f),
     done,total:its.length,burn:r0(dayKcal(L)),burned:r0(doneKcal(d)),mins:r0(dayMins(L)/5)*5,finished:!!S.days[d]?.done,
-    next:nx?{n:nx.name,d:nx.kind==='cardio'?nx.reps:`${nx.sets} × ${nx.reps}${nx.u&&suggest(nx).w?' at '+suggest(nx).w+' kg':''}`}:null,
-    list:its.slice(0,10).map(it=>({n:it.name,d:it.kind==='cardio'?it.reps:`${it.sets}×${it.reps}`,ok:isDone(d,it)})),
+    next:(()=>{const W=warmup(L,d);return W&&!wDone(d,W)&&!done?{n:'Warm-up',d:`${W.mins} min, ${W.moves.length} moves`}:null})()||(nx?{n:nx.name,d:nx.kind==='cardio'?nx.reps:`${nx.sets} × ${nx.reps}${nx.u&&suggest(nx).w?' at '+suggest(nx).w+' kg':''}`}:null),
+    list:[...(warmup(L,d)?[{n:'Warm-up',d:warmup(L,d).mins+' min',ok:wDone(d,warmup(L,d))}]:[]),...its.slice(0,10).map(it=>({n:it.name,d:it.kind==='cardio'?it.reps:`${it.sets}×${it.reps}`,ok:isDone(d,it)}))],
     strip,week:wkp,streak:streak(),weight:w?{now:w,start:S.prof.startWeight,week:wTrend,fc:r1(f.wEnd),by:fmtDate(ymd(f.end),{day:'numeric',month:'short'})}:null,
     tip:S.tip?.date===d?S.tip.text:''}))}catch(err){}}
 const TABS=['today','plan','food','progress','coach'];
-const ACT={'log-food':['today',()=>addSheet()],'log-weight':['today',()=>weighSheet()],'workout':['today',()=>{const its=items(dayLetter(view));openEx((its.find(it=>!isDone(view,it))||its[0]).slot)}]};
+const ACT={'log-food':['today',()=>addSheet()],'log-weight':['today',()=>weighSheet()],'workout':['today',()=>{const L=dayLetter(view),its=items(L),W=warmup(L),n=its.filter(it=>isDone(view,it)).length;openEx(W&&!wDone(view,W)&&!n?'WARM':(its.find(it=>!isDone(view,it))||its[0]).slot)}]};
 function route(){let h=(location.hash||'#today').slice(1);if(ACT[h]){const[tab,fn]=ACT[h];history.replaceState(null,'','#'+tab);h=tab;if(Object.keys(DAYS).length){view=TODAY();closeSheet();if(exSlot)closeEx();setTimeout(fn,50)}else pendingAct=fn}const id=TABS.includes(h)?h:'today';
   const pg=$('#p-'+id),changed=!pg.classList.contains('on');$$('.page').forEach(s=>s.classList.toggle('on',s.id==='p-'+id));if(changed&&!RM){pg.classList.remove('enter');pg.offsetWidth;pg.classList.add('enter');clearTimeout(pg._t);pg._t=setTimeout(()=>pg.classList.remove('enter'),900)}
   $('#fabFood').classList.toggle('on',id==='food'&&foodTab==='log');$$('nav.tabs a').forEach(a=>a.dataset.t===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -1257,12 +1337,15 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,a,label')
   if(t.hasAttribute('data-close-ex')){closeEx();return}
   if(t.hasAttribute('data-go-set')){openSettings();return}
   if(t.hasAttribute('data-close-set')){closeSettings();return}
-  if(t.id==='exPrev'){const its=items(dayLetter(view)),i=its.findIndex(x=>x.slot===exSlot);if(i>0){exSlot=its[i-1].slot;renderEx();$('#exBody').scrollTop=0}return}
-  if(t.id==='exNext'){const its=items(dayLetter(view)),i=its.findIndex(x=>x.slot===exSlot);
-    if(i<its.length-1){exSlot=its[i+1].slot;renderEx();$('#exBody').scrollTop=0}else{if(!S.days[view]?.done){touchDay().done=true;saveDay();closeEx();toast('Workout saved, about '+r0(doneKcal(view))+' kcal');setTimeout(confetti,250);return}closeEx()}return}
+  if(t.id==='exPrev'){const q=exSeq(),i=q.indexOf(exSlot);if(i>0){exSlot=q[i-1];renderEx();$('#exBody').scrollTop=0}return}
+  if(t.id==='exNext'){const q=exSeq(),i=q.indexOf(exSlot);
+    if(i<q.length-1){exSlot=q[i+1];renderEx();$('#exBody').scrollTop=0}else{if(!S.days[view]?.done){touchDay().done=true;saveDay();closeEx();toast('Workout saved, about '+r0(doneKcal(view))+' kcal');setTimeout(confetti,250);return}closeEx()}return}
   if(t.id==='exSwap'){swapSheet(exSlot);return}
   if(t.hasAttribute('data-unswap')){delete S.prof.swaps[exSlot];saveProf();renderEx();return}
   if(d.tick!=null){tick(+d.tick);return}
+  if(d.wtick){wTick(d.wtick);return}
+  if(t.hasAttribute('data-wall')){wTick(null,true);return}
+  if(d.wex){moveSheet(d.wex);return}
   if(t.id==='restSkip'){try{N&&N.cancelRest()}catch(e){}restEnd=0;clearInterval(restIv);$('#rest').style.display='none';return}
   if(t.hasAttribute('data-add-food')){addSheet(d.addFood);return}
   if(d.mode){addMode=d.mode;$$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===addMode));addBody();return}
@@ -1297,6 +1380,7 @@ document.addEventListener('change',e=>{const i=e.target;if(!i.dataset.f||!exSlot
   const s=x.sets[exSlot]??={id:it.id,s:[]};s.s[+i.dataset.i]??={};s.s[+i.dataset.i][i.dataset.f]=i.value;saveDay()});
 document.addEventListener('input',e=>{if(e.target.id==='fq')search(e.target.value);if(e.target.id==='xq')explore()});
 document.addEventListener('change',e=>{if(e.target.id==='rFit')rFit=e.target.checked});
+document.addEventListener('change',e=>{const k=e.target.dataset?.wtog;if(!k)return;S.prof[k]=e.target.checked;saveProf();render();toast((k==='warmOn'?'Warm-up ':'Cool-down ')+(e.target.checked?'on':'off'))});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 $('#cform').addEventListener('submit',e=>{e.preventDefault();send($('#cin').value)});
 document.addEventListener('submit',e=>{if(e.target.id==='planAskF'){e.preventDefault();askCoach($('#planAsk').value)}});
