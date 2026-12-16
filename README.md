@@ -20,7 +20,7 @@ The Plan tab is a full editor:
 - **Plan changes.** Every change, yours or the coach's, is listed with **Undo** and **Reset to original**. Logged workouts keep their history.
 - **Hard sets per week** shows the weekly volume per muscle, with your focus muscles highlighted.
 
-Each workout day has its own plate colour (Day A red, B blue, C yellow, D green, E black, F white), used across the app and the widget.
+Each workout day has its own plate colour (Day A red, B blue, C yellow, D green, E black, F white). The whole app takes a soft tint of today's colour, and motion is kept to moments that mean something: progress bars and the calorie ring fill from where they were, plates slide onto the barbell as you finish exercises, ticked sets pop, sheets slide up, and finishing a workout gets a short burst of plate-coloured confetti. Reduce-motion in Android settings turns the movement off.
 
 ## Food: Log, Explore, Cookbook
 
