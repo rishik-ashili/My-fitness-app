@@ -96,14 +96,34 @@ final class Bridge {
     }
 
     @JavascriptInterface
+    public String getQuickModel() {
+        return Plan.prefs(act).getString("quick_model", "gemini-3.5-flash-lite");
+    }
+
+    @JavascriptInterface
+    public void setQuickModel(String model) {
+        if (model != null && model.matches("[a-z0-9.\\-]{3,60}")) Plan.prefs(act).edit().putString("quick_model", model).apply();
+    }
+
+    @JavascriptInterface
     public void setModel(String model) {
         if (model != null && model.matches("[a-z0-9.\\-]{3,60}")) Plan.prefs(act).edit().putString("model", model).apply();
     }
 
     /** Sends a generateContent request; the answer comes back through window.__gem(id, status, body). */
     @JavascriptInterface
-    public void gemini(final String id, final String body) {
+    public void gemini(final String id, final String rawBody) {
         net.execute(() -> {
+            // The page may name a model for this request (the cheaper "quick" model for small jobs).
+            String model = getModel();
+            String body = rawBody;
+            try {
+                JSONObject o = new JSONObject(rawBody);
+                String m = o.optString("_model", "");
+                if (m.matches("[a-z0-9.\\-]{3,60}")) model = m;
+                o.remove("_model");
+                body = o.toString();
+            } catch (Exception ignored) { }
             int code;
             String text;
             String key = Secrets.load(act);
@@ -112,7 +132,7 @@ final class Bridge {
                 text = "{\"error\":{\"message\":\"Add your Gemini API key in Settings.\"}}";
             } else {
                 try {
-                    URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models/" + getModel() + ":generateContent");
+                    URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent");
                     HttpURLConnection h = (HttpURLConnection) u.openConnection();
                     h.setRequestMethod("POST");
                     h.setConnectTimeout(20000);

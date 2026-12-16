@@ -10,6 +10,20 @@ Your trainer app as a native Android app. It has the same screens as the web ver
 - **Private.** Logs stay in the app's own storage on your phone. Export and import a backup from Settings.
 - **The coach sees everything you log.** Gemini can look up every meal, set and weigh-in, and your chat is saved between sessions.
 
+## Food: Log, Explore, Cookbook
+
+- **Log.** Type a meal ("2 roti, 1 katori dal, 150 g chicken"). The app matches it to its own food list first, with no AI call. Gemini is asked only about the parts it can't match, or when you tap "Not right? Ask AI instead".
+- **Explore.** About 75 ingredients (per 100 g) and the Indian dishes (per serving), with calories, protein, carbs and fat. Filter by High protein (sorted by grams of protein per 100 kcal), Ingredients, Indian dishes or My foods. Tap one to pick an amount and log it. **Ask AI** looks up anything missing once and saves it to My foods, so it's free after that. Non-veg and egg items are hidden to match your diet setting.
+- **Cookbook.** Tap the ingredients you have. The built-in recipe book (free) sorts by how many of them you have. **Suggest 3 recipes** asks Gemini for 3 high-protein recipes that use your ingredients and fit what's left of today's calories. When every ingredient is in the app's list, nutrition is worked out from the grams rather than trusted from the AI. Save the ones you like.
+
+## Keeping AI use low
+
+- Small jobs (food lookups, meal estimates, recipes, the daily note) go to the cheaper quick model, `gemini-3.5-flash-lite`. Only coach chats use the main model.
+- Thinking is set to minimal or low, and every request has an output cap.
+- Answers are cached for 45 days: the same meal text, food or ingredient set never costs a second call.
+- The coach gets the last 10 messages and a compact summary, with empty days merged.
+- **Daily AI limit** (Settings → AI coach, default 40 calls) stops calls for the day once reached. Settings shows today's calls and tokens. The daily coach note can be turned off.
+
 ## Cloud backup (free, to your own private GitHub repo)
 
 1. Create a **private** repo, for example `fitness-data`, at https://github.com/new.
