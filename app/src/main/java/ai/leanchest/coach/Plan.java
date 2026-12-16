@@ -3,6 +3,7 @@ package ai.leanchest.coach;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.text.SimpleDateFormat;
@@ -64,13 +65,27 @@ final class Plan {
         int target = s.optInt("target", 1550);
         int protTarget = s.optInt("protTarget", 145);
         if (!today.equals(s.optString("date"))) {
-            String l = letterFor(Calendar.getInstance());
-            s = new JSONObject();
+            // A new day before the app has been opened: use the week the app last reported (it follows plan edits).
+            Calendar cal = Calendar.getInstance();
+            JSONArray week = s.optJSONArray("week");
+            JSONObject d = week != null && week.length() == 7 ? week.optJSONObject(cal.get(Calendar.DAY_OF_WEEK) - 1) : null;
+            String l = d != null ? d.optString("day", letterFor(cal)) : letterFor(cal);
+            JSONObject n = new JSONObject();
             try {
-                s.put("date", today).put("day", l).put("title", title(l)).put("target", target)
-                        .put("protTarget", protTarget).put("eaten", 0).put("protein", 0)
-                        .put("done", 0).put("total", exercises(l)).put("burn", burn(l));
+                n.put("date", today).put("day", l).put("target", target).put("protTarget", protTarget)
+                        .put("carbTarget", s.optInt("carbTarget", 130)).put("fatTarget", s.optInt("fatTarget", 50))
+                        .put("eaten", 0).put("protein", 0).put("carbs", 0).put("fat", 0).put("done", 0)
+                        .put("title", d != null ? d.optString("title", title(l)) : title(l))
+                        .put("name", d != null ? d.optString("name", title(l)) : title(l))
+                        .put("total", d != null ? d.optInt("total", exercises(l)) : exercises(l))
+                        .put("burn", d != null ? d.optInt("burn", burn(l)) : burn(l))
+                        .put("col", d != null ? d.optString("col", "#C42B22") : "#C42B22")
+                        .put("on", d != null ? d.optString("on", "#FFFFFF") : "#FFFFFF")
+                        .put("streak", s.optInt("streak")).put("mins", 0);
+                if (week != null) n.put("week", week);
+                if (s.has("weight")) n.put("weight", s.optJSONObject("weight"));
             } catch (Exception ignored) { }
+            s = n;
         }
         return s;
     }

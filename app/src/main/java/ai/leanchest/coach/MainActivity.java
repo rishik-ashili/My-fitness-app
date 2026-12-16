@@ -133,7 +133,7 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         String route = intent.getStringExtra("route");
-        if (route != null && route.matches("[a-z]+")) web.evaluateJavascript("location.hash=" + JSONObject.quote(route), null);
+        if (route != null && route.matches("[a-z-]+")) web.evaluateJavascript("location.hash=" + JSONObject.quote(route), null);
     }
 
     @Override
