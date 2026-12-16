@@ -1026,7 +1026,7 @@ function csv(){const rows=[['date','plan','weight_kg','kcal','protein_g','carbs_
 const DATA_README='# Lean & Chest Coach data\n\nBacked up automatically by the app.\n\n- backup/state.json: everything, used by Restore in the app\n- days/YYYY/MM/YYYY-MM-DD.json: one readable record per day (food, sets, weight)\n- summary.csv: one row per day, opens in Excel or Google Sheets\n\nEvery backup is a commit, so the history tab shows each day\'s changes.\n';
 let cloudBusy=false;
 async function backupNow(manual){if(cloudBusy||!cloudReady()||!Object.keys(DAYS).length)return;cloudBusy=true;
-  const files={'README.md':DATA_README,'summary.csv':csv()},sent={};
+  const files={'backup/README.md':DATA_README,'summary.csv':csv()},sent={};  // inside backup/ so it never replaces a code repo's own README
   for(const k of Object.keys(S.days))if(manual==='all'||(S.days[k].ts||0)>(S.cloud.dayTs[k]||0)){const[y,m]=k.split('-');files[`days/${y}/${m}/${k}.json`]=JSON.stringify({...dayRecord(k),raw:S.days[k]},null,1);sent[k]=S.days[k].ts||0}
   files['backup/state.json']=JSON.stringify({app:'lean-chest-coach',v:3,at:new Date().toISOString(),data:{prof:S.prof,days:S.days,chat:S.chat,notes:S.notes,tip:S.tip,myFoods:S.myFoods,recipes:S.recipes,pantry:S.pantry,plan:S.plan,planHist:S.planHist}});
   const stamp=Date.now(),r=await cloudCall('backup',JSON.stringify({message:'Backup '+new Date().toLocaleString(),files}));cloudBusy=false;

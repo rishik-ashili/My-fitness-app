@@ -3,6 +3,8 @@ name: Build APK
 on:
   push:
     branches: [main]
+    # backups from the app (and README edits) don't need a new APK
+    paths-ignore: ['backup/**', 'days/**', 'summary.csv', '**.md']
   workflow_dispatch:
 
 permissions:
