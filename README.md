@@ -10,6 +10,31 @@ Your trainer app as a native Android app. It has the same screens as the web ver
 - **Private.** Logs stay in the app's own storage on your phone. Export and import a backup from Settings.
 - **The coach sees everything you log.** Gemini can look up every meal, set and weigh-in, and your chat is saved between sessions.
 
+## Explore: every exercise, machine and stretch
+
+A new **Explore** tab browses about 1,400 exercises by body part: Chest, Back, Shoulders, Biceps, Triceps, Legs, Glutes, Calves, Core, Cardio, Full body and Forearms.
+
+- Each body part lists everything for it, grouped by **Machines, Cables, Dumbbells, Barbell, Kettlebell, Bodyweight and Bands**, with calories per 10 minutes worked out from each exercise's MET value and your weight. **Most calories** sorts by burn.
+- Tap an exercise for its 3D demo, muscles worked, calories (per 10 min and for 3 sets with rest), how-to steps, and the **same move with other equipment**.
+- Tap **+** to pick several, then add them to today's workout, save them as a new workout day, or add them to a day of your plan.
+- **Stretches** lists every stretch and mobility drill by target area (neck, chest and shoulders, back, lower back, hips and glutes, groin, quads and hip flexors, hamstrings, calves and ankles, arms and wrists, core and sides). Each has a ▶ hold timer.
+
+## 3D exercise demos
+
+Every exercise (except swimming) has a 3D demo. A mannequin performs the movement with the right equipment (bench, barbell, dumbbells, cables, pull-up bar, machines, treadmill, bike, rower) and the working muscles glow in today's plate colour as they contract. Drag to turn it. The demos are drawn on the phone with three.js, so they work offline. The exercise photos are still there: switch between **3D** and **Photos** on any demo.
+
+## Timers, swaps and safer training
+
+- **Timed sets** (planks, holds, stretches, warm-up moves) get a ▶ timer with a 3-2-1 start, a "switch sides" cue and a buzz at the end that ticks the set for you. Cardio gets a timer for its minutes. The screen stays on while it runs.
+- **Machine taken?** Every exercise shows the same movement with other equipment (machine, cable, dumbbells, barbell, kettlebell, bodyweight, band). Swap for today only, or swap it in your plan.
+- **Injuries or sore spots** (Settings): lower back, knees, shoulders, wrists. Exercises that often bother them get a warning and gentler swaps, and the coach plans around them.
+- **Honest progression:** a set ticked without typing reps counts as the bottom of the range, so weight only goes up when you actually reach the top. If you're stuck at the same weight for 3 sessions, the app suggests taking about 10% off and building back up. Light weights go up by at most about 10%.
+- **Deload week** (Plan → Recovery): about half the sets at the same weights for 7 days. Suggested after about 5 weeks of training.
+
+## Gemini models
+
+**Settings → AI coach → Check connection** asks Gemini which models your key can use, tests them and picks working ones. If a model stops working (removed, not allowed on your key, or no free quota), the app switches to the next one by itself and tells you. Chat errors now show Gemini's own message instead of disappearing.
+
 ## Customise your plan
 
 The Plan tab is a full editor:
@@ -137,6 +162,9 @@ app/src/main/
 - If you lose more than about 1.2 kg a week for two weeks, your lifts drop, or you feel dizzy, raise your calories. For pain or a medical condition, see a doctor or physiotherapist.
 
 ## Credits
+
+- Exercise metadata (MET values, movement patterns, aliases) from [MoveKit](https://movekit.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No MoveKit videos are included.
+- 3D rendering: [three.js](https://threejs.org) (MIT).
 
 - Exercise photos and steps: Free Exercise DB (https://github.com/yuhonas/free-exercise-db), public domain (Unlicense).
 - Archivo typeface: SIL Open Font License, licence in `assets/www/fonts/OFL-Archivo.txt`.

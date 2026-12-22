@@ -157,6 +157,46 @@ final class Bridge {
         });
     }
 
+    /** Lists the models this key can call (GET models). The answer comes back through window.__gem(id, status, body). */
+    @JavascriptInterface
+    public void geminiModels(final String id) {
+        net.execute(() -> {
+            int code;
+            String text;
+            String key = Secrets.load(act);
+            if (key == null) {
+                code = 401;
+                text = "{\"error\":{\"message\":\"Add your Gemini API key in Settings.\"}}";
+            } else {
+                try {
+                    URL u = new URL("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200");
+                    HttpURLConnection h = (HttpURLConnection) u.openConnection();
+                    h.setConnectTimeout(20000);
+                    h.setReadTimeout(30000);
+                    h.setRequestProperty("x-goog-api-key", key);
+                    code = h.getResponseCode();
+                    InputStream in = code >= 400 ? h.getErrorStream() : h.getInputStream();
+                    text = in == null ? "" : read(in);
+                    h.disconnect();
+                } catch (Exception e) {
+                    code = 0;
+                    text = "{\"error\":{\"message\":" + JSONObject.quote("No connection: " + e.getMessage()) + "}}";
+                }
+            }
+            final String js = "window.__gem(" + JSONObject.quote(id) + "," + code + "," + JSONObject.quote(text) + ")";
+            main.post(() -> web.evaluateJavascript(js, null));
+        });
+    }
+
+    /** Keeps the screen on while an exercise timer runs. */
+    @JavascriptInterface
+    public void keepAwake(final boolean on) {
+        main.post(() -> {
+            if (on) act.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else act.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
+    }
+
     // ---------- cloud backup to a private GitHub repo ----------
     @JavascriptInterface
     public String cloudConfig() {
