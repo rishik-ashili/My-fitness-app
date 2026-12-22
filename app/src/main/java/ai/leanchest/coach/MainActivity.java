@@ -6,6 +6,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
 import android.view.WindowInsets;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -19,6 +20,7 @@ import android.widget.FrameLayout;
 import org.json.JSONObject;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -26,6 +28,9 @@ import java.util.Map;
 public class MainActivity extends Activity {
     static final int NOTIF_REQ = 8;
     private static final int FILE_REQ = 7;
+    private static final int VOICE_REQ = 9;
+    /** The running screen, so lock-screen and widget buttons can reach the page directly. */
+    static volatile MainActivity live;
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
     private Bridge bridge;
@@ -34,6 +39,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        live = this;
         Reminders.schedule(this);
 
         FrameLayout root = new FrameLayout(this);
@@ -136,9 +142,37 @@ public class MainActivity extends Activity {
         if (route != null && route.matches("[a-z-]+")) web.evaluateJavascript("location.hash=" + JSONObject.quote(route), null);
     }
 
+    /** Hands a lock-screen or widget action to the page. Returns false when the page isn't ready. */
+    boolean deliver(String a) {
+        if (web == null || isFinishing()) return false;
+        runOnUiThread(() -> web.evaluateJavascript("window.__qact ? window.__qact(" + JSONObject.quote(a) + ") : 0", null));
+        return true;
+    }
+
+    /** Android's own speech-to-text screen; the words come back to the page as window.__voice(...). */
+    void listen(String prompt) {
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "en-IN")
+                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                .putExtra(RecognizerIntent.EXTRA_PROMPT, prompt == null || prompt.isEmpty() ? "Say a set, a food or your weight" : prompt);
+        try {
+            startActivityForResult(i, VOICE_REQ);
+        } catch (Exception e) {
+            web.evaluateJavascript("window.__voice && window.__voice(null, 'none')", null);
+        }
+    }
+
     @Override
     protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
+        if (req == VOICE_REQ) {
+            ArrayList<String> r = result == RESULT_OK && data != null ? data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null;
+            String js = r == null || r.isEmpty() ? "window.__voice && window.__voice(null, 'cancel')"
+                    : "window.__voice && window.__voice(" + new org.json.JSONArray(r).toString() + ")";
+            web.evaluateJavascript(js, null);
+            return;
+        }
         if (req == FILE_REQ && fileCb != null) {
             fileCb.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, data));
             fileCb = null;
@@ -162,6 +196,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (live == this) live = null;
         if (bridge != null) bridge.shutdown();
         if (web != null) web.destroy();
         super.onDestroy();

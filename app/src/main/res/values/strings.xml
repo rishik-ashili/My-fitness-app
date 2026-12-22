@@ -1,5 +1,11 @@
 <resources>
     <string name="app_name">Lean &amp; Chest Coach</string>
     <string name="widget_name">Today\'s workout</string>
-    <string name="widget_desc">Today\'s workout, calories, macros, week, weight and coach note. Resize for more</string>
+    <string name="widget_desc">Today\'s workout with a Set done button, calories, macros, week, weight and coach note. Resize for more</string>
+    <string name="sc_voice">Voice log</string>
+    <string name="sc_voice_l">Log a set, food or weight by voice</string>
+    <string name="sc_workout">Workout</string>
+    <string name="sc_workout_l">Start or continue today\'s workout</string>
+    <string name="sc_food">Log food</string>
+    <string name="sc_weight">Log weight</string>
 </resources>

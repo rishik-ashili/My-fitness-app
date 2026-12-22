@@ -95,13 +95,20 @@ public class CoachWidget extends AppWidgetProvider {
         int target = s.optInt("target", 1550), eaten = s.optInt("eaten"), left = target - eaten;
         v.setTextViewText(R.id.w_kcal, String.format(Locale.US, "%,d", Math.abs(left)) + (left < 0 ? " kcal over" : " kcal left"));
         v.setProgressBar(R.id.w_bar, 100, pct(eaten, target), false);
-        int streak = s.optInt("streak");
-        v.setTextViewText(R.id.w_streak, streak >= 2 ? streak + "-day streak" : "");
+        int streak = s.optInt("streak"), bank = s.optInt("bank"), queued = s.optInt("queued");
+        // the calorie bank (food over target and skipped exercise) beats the streak for this spot
+        v.setTextViewText(R.id.w_streak, bank >= 60 ? bank + " kcal to make up" : streak >= 2 ? streak + "-day streak" : "");
+        v.setTextColor(R.id.w_streak, bank >= 60 ? 0xFFFFB86B : 0xFFF4C842);
+        v.setOnClickPendingIntent(R.id.w_mic, open(c, "voice", 6));
+        boolean going = !rest && !finished && (done > 0 || s.optBoolean("started"));
+        String nextSet = s.optString("nextSet");
 
         if (size == SMALL) {
             String sub = rest ? "Rest day: easy 30–45 min walk"
                     : finished ? "Workout done, about " + s.optInt("burned") + " kcal burned"
                     : done + " of " + total + " exercises, about " + s.optInt("burn") + " kcal";
+            if (queued > 0) sub = "✓ " + queued + (queued == 1 ? " set" : " sets") + " logged, open to save";
+            else if (going && !nextSet.isEmpty()) sub = nextSet;
             v.setTextViewText(R.id.w_sub, sub + "\nProtein " + s.optInt("protein") + " of " + s.optInt("protTarget", 145) + " g");
             v.setOnClickPendingIntent(R.id.w_root, open(c, "today", 1));
             v.setOnClickPendingIntent(R.id.w_add, open(c, "log-food", 2));
@@ -137,10 +144,11 @@ public class CoachWidget extends AppWidgetProvider {
         }
 
         // the main action follows the state of today's session
-        String go = rest ? "Log walk" : finished ? "Done ✓ Review" : done > 0 ? "Continue" : "Start workout";
+        // while a session is under way the main button logs the next set without opening the app
+        String go = rest ? "Log walk" : finished ? "Done ✓ Review" : going ? "✓ Set done" : "Start workout";
         v.setTextViewText(R.id.w_go, go);
         v.setOnClickPendingIntent(R.id.w_root, open(c, "today", 1));
-        v.setOnClickPendingIntent(R.id.w_go, open(c, "workout", 3));
+        v.setOnClickPendingIntent(R.id.w_go, going ? broadcast(c, "set", 7) : open(c, "workout", 3));
         v.setOnClickPendingIntent(R.id.w_food, open(c, "log-food", 2));
         v.setOnClickPendingIntent(R.id.w_weigh, open(c, "log-weight", 4));
 
@@ -150,7 +158,7 @@ public class CoachWidget extends AppWidgetProvider {
                 v.setTextViewText(R.id.w_nextl, "Today");
                 v.setTextViewText(R.id.w_next, "Easy walk, stretching, 8–10k steps");
             } else if (next != null && !finished) {
-                v.setTextViewText(R.id.w_nextl, done > 0 ? "Next up" : "First up");
+                v.setTextViewText(R.id.w_nextl, queued > 0 ? "✓ " + queued + (queued == 1 ? " set" : " sets") + " logged, open the app to save" : going && !nextSet.isEmpty() ? "Now · " + nextSet : done > 0 ? "Next up" : "First up");
                 v.setTextViewText(R.id.w_next, next.optString("n") + "  ·  " + next.optString("d"));
             } else {
                 v.setTextViewText(R.id.w_nextl, "Workout");
@@ -161,7 +169,8 @@ public class CoachWidget extends AppWidgetProvider {
 
         // LARGE: checklist, weight and the coach's note
         v.setOnClickPendingIntent(R.id.w_coach, open(c, "coach", 5));
-        v.setTextViewText(R.id.w_listh, rest ? "Recovery" : "Workout, about " + s.optInt("mins") + " min, " + s.optInt("burn") + " kcal");
+        String shape = s.optString("mode");
+        v.setTextViewText(R.id.w_listh, rest ? "Recovery" : queued > 0 ? "✓ " + queued + " logged from here, open to save" : going && !nextSet.isEmpty() ? "Now · " + nextSet : "Workout, about " + s.optInt("mins") + " min, " + s.optInt("burn") + " kcal" + (shape.isEmpty() ? "" : " · " + shape));
         JSONArray list = s.optJSONArray("list");
         int[] rows = {R.id.w_e0, R.id.w_e1, R.id.w_e2, R.id.w_e3, R.id.w_e4, R.id.w_e5, R.id.w_e6, R.id.w_e7};
         int n = list != null ? list.length() : 0;
@@ -223,6 +232,21 @@ public class CoachWidget extends AppWidgetProvider {
         b.setSpan(new StyleSpan(Typeface.BOLD), name.length() + 2, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         v.setTextViewText(text, b);
         v.setProgressBar(bar, 100, pct(val, target), false);
+    }
+
+    private static PendingIntent broadcast(Context c, String a, int code) {
+        Intent i = new Intent(c, LiveReceiver.class).putExtra("a", a);
+        return PendingIntent.getBroadcast(c, 200 + code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** A set was logged from the widget or lock screen while the app was closed: show it right away. */
+    static void queued(Context c) {
+        try {
+            JSONObject s = Plan.summary(c);
+            s.put("queued", s.optInt("queued") + 1);
+            Plan.prefs(c).edit().putString("summary", s.toString()).apply();
+        } catch (Exception ignored) { }
+        refresh(c);
     }
 
     private static PendingIntent open(Context c, String route, int code) {

@@ -10,6 +10,28 @@ Your trainer app as a native Android app. It has the same screens as the web ver
 - **Private.** Logs stay in the app's own storage on your phone. Export and import a backup from Settings.
 - **The coach sees everything you log.** Gemini can look up every meal, set and weigh-in, and your chat is saved between sessions.
 
+## Built around what gets in the way at the gym
+
+Surveys of gym-goers keep naming the same problems: no time, low energy, crowded gyms, not knowing what to do, logging that takes too long, and quitting after one bad week. Each feature below answers one of them.
+
+- **Calorie bank.** Food over your target and exercises you skip, over the last 7 days, add up to one number. You can burn it off with a cardio finisher sized to the calories (added to today's workout), spread it over the next 3 to 5 days (never below 1,300 kcal), or let it go. Extra exercise counts against it. Eating under target is never banked.
+- **Skip, Machine busy, Catch up.** Skip an exercise or move it to the end of today when the machine is taken. Skipped exercises are offered back the next day.
+- **Missed a day?** Do it today, use a rest token (2 a month, the streak survives), or skip it. One missed day changes nothing; the aim is to never miss twice.
+- **Shape today.** Tell the app the minutes you have, how you feel and where you are (gym, busy gym, home). It pairs exercises into supersets, trims accessory sets, then drops the least important moves, and swaps barbell or machine work for what's free. The plan itself stays as it is.
+- **Workout styles.** Supersets, fat-burn circuit, EMOM, AMRAP, Tabata, drop sets and pyramids, plus your own with work, rest, rounds and intensity. Timed styles have an interval player.
+- **Faster logging.** Last session's numbers beside the sets, Same as last time, a plate calculator for barbells, personal-best alerts and a session report you can share.
+- **Food as minutes.** Each food shows how many minutes of incline walking (or cycling, rowing, stairs, skipping) it takes to burn.
+
+## Voice, lock screen, widget and gestures
+
+- **Voice logging** uses Android speech-to-text. Tap a mic, or use the widget, Quick Settings tile or launcher shortcut, and say "40 kilos 10 reps", "2 rotis and dal", "weight 71.5", "skip", "machine busy", "next" or "ask coach ...". Sets, weight and common foods are parsed on the phone; only unknown foods go to Gemini.
+- **Lock screen card.** While you train, a notification shows the exercise, set and a rest countdown, with Set done, Skip and Voice buttons. It works with the app closed; actions are saved when you next open it.
+- **Spoken cues** when rest ends ("Rest over. Incline press, set 2 of 3, 22.5 kilos") and for new personal bests. Turn them off in Settings.
+- **Widget.** The main button logs the next set while a session is under way, a mic button starts voice logging, and the calorie bank shows next to calories. The widget can also be placed on the lock screen on phones and tablets that support lock-screen widgets.
+- **Gestures.** Swipe left or right between exercises and days, swipe a set right to tick it (left to undo), long-press an exercise for Skip, Do it later and Swap, and pull a sheet down to close it.
+
+The 3D demos were checked against each exercise's own setup (lying, kneeling, all fours, seated, standing, hanging). 147 that didn't match now show photos, and 106 that only loosely match open on photos first (`tools/fix3d.py`).
+
 ## Explore: every exercise, machine and stretch
 
 A new **Explore** tab browses about 1,400 exercises by body part: Chest, Back, Shoulders, Biceps, Triceps, Legs, Glutes, Calves, Core, Cardio, Full body and Forearms.

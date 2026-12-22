@@ -7,6 +7,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
+import android.speech.tts.TextToSpeech;
 import android.os.Vibrator;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
@@ -22,6 +23,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -259,11 +261,18 @@ final class Bridge {
     /** Rings when the rest between sets is over, also with the screen off. */
     @JavascriptInterface
     public void restTimer(int seconds) {
+        restCue(seconds, "");
+    }
+
+    /** Rest timer that also says what comes next (through earphones too) when the rest is over. */
+    @JavascriptInterface
+    public void restCue(int seconds, final String say) {
         main.post(() -> {
             if (restDone != null) main.removeCallbacks(restDone);
             restDone = () -> {
                 vibrate(400);
-                ReminderReceiver.notify(act, 4242, Reminders.CH_TIMER, "Rest over", "Time for your next set.", "today");
+                ReminderReceiver.notify(act, 4242, Reminders.CH_TIMER, "Rest over", say == null || say.isEmpty() ? "Time for your next set." : say, "workout");
+                if (say != null && !say.isEmpty()) speakNow(say);
             };
             main.postDelayed(restDone, Math.max(1, seconds) * 1000L);
         });
@@ -281,6 +290,56 @@ final class Bridge {
     public void vibrate(int ms) {
         Vibrator v = act.getSystemService(Vibrator.class);
         if (v != null && v.hasVibrator()) v.vibrate(VibrationEffect.createOneShot(Math.min(ms, 1500), VibrationEffect.DEFAULT_AMPLITUDE));
+    }
+
+    // ---------- voice: speech-to-text in, spoken cues out ----------
+    private TextToSpeech tts;
+    private boolean ttsReady;
+    private String ttsPending;
+
+    @JavascriptInterface
+    public void listen(final String prompt) {
+        main.post(() -> act.listen(prompt));
+    }
+
+    @JavascriptInterface
+    public void speak(final String text) {
+        main.post(() -> speakNow(text));
+    }
+
+    private void speakNow(String text) {
+        if (text == null || text.isEmpty()) return;
+        if (tts == null) {
+            ttsPending = text;
+            tts = new TextToSpeech(act, st -> {
+                ttsReady = st == TextToSpeech.SUCCESS;
+                if (!ttsReady) return;
+                int r = tts.setLanguage(new Locale("en", "IN"));
+                if (r < 0) tts.setLanguage(Locale.UK);
+                if (ttsPending != null) tts.speak(ttsPending, TextToSpeech.QUEUE_FLUSH, null, "cue");
+                ttsPending = null;
+            });
+            return;
+        }
+        if (ttsReady) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "cue");
+        else ttsPending = text;
+    }
+
+    // ---------- live workout card (notification shade and lock screen) ----------
+    @JavascriptInterface
+    public void live(final String json) {
+        main.post(() -> Live.show(act, json));
+    }
+
+    @JavascriptInterface
+    public void liveOff() {
+        main.post(() -> Live.hide(act));
+    }
+
+    /** Actions tapped on the lock screen or widget while the app was closed. */
+    @JavascriptInterface
+    public String takeQueue() {
+        return LiveReceiver.take(act);
     }
 
     // ---------- widget ----------
@@ -318,6 +377,7 @@ final class Bridge {
     void shutdown() {
         net.shutdown();
         cancelRest();
+        if (tts != null) tts.shutdown();
     }
 
     private static String read(InputStream in) throws Exception {

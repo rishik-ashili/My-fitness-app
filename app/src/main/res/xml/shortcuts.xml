@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="voice" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_voice" android:shortcutLongLabel="@string/sc_voice_l">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="ai.leanchest.coach" android:targetClass="ai.leanchest.coach.MainActivity">
+            <extra android:name="route" android:value="voice" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="workout" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_workout" android:shortcutLongLabel="@string/sc_workout_l">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="ai.leanchest.coach" android:targetClass="ai.leanchest.coach.MainActivity">
+            <extra android:name="route" android:value="workout" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="food" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_food" android:shortcutLongLabel="@string/sc_food">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="ai.leanchest.coach" android:targetClass="ai.leanchest.coach.MainActivity">
+            <extra android:name="route" android:value="log-food" />
+        </intent>
+    </shortcut>
+    <shortcut android:shortcutId="weight" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_weight" android:shortcutLongLabel="@string/sc_weight">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="ai.leanchest.coach" android:targetClass="ai.leanchest.coach.MainActivity">
+            <extra android:name="route" android:value="log-weight" />
+        </intent>
+    </shortcut>
+</shortcuts>
