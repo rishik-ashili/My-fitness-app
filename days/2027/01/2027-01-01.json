@@ -35,9 +35,27 @@
     "10 kg × 10",
     "10 kg × 10"
    ]
+  },
+  {
+   "name": "Seated dumbbell shoulder press",
+   "id": "Seated_Dumbbell_Press",
+   "sets": [
+    "15 kg × 8",
+    "15 kg × 8",
+    "15 kg × 8"
+   ]
+  },
+  {
+   "name": "Dumbbell lateral raise",
+   "id": "Side_Lateral_Raise",
+   "sets": [
+    "5 kg × 12",
+    "5 kg × 12",
+    "5 kg × 12"
+   ]
   }
  ],
- "workout_kcal": 143,
+ "workout_kcal": 200,
  "finished": false,
  "raw": {
   "key": "d-2027-01-01",
@@ -126,10 +144,62 @@
       "t": 1798791341109
      }
     ]
+   },
+   "B3": {
+    "id": "Seated_Dumbbell_Press",
+    "s": [
+     {
+      "w": "15",
+      "r": "8",
+      "est": 1,
+      "ok": true,
+      "t": 1798791437176
+     },
+     {
+      "w": "15",
+      "r": "8",
+      "est": 1,
+      "ok": true,
+      "t": 1798791697394
+     },
+     {
+      "w": "15",
+      "r": "8",
+      "est": 1,
+      "ok": true,
+      "t": 1798791842570
+     }
+    ]
+   },
+   "B4": {
+    "id": "Side_Lateral_Raise",
+    "s": [
+     {
+      "w": "5",
+      "r": "12",
+      "est": 1,
+      "ok": true,
+      "t": 1798792338035
+     },
+     {
+      "w": "5",
+      "r": "12",
+      "est": 1,
+      "ok": true,
+      "t": 1798792338461
+     },
+     {
+      "w": "5",
+      "r": "12",
+      "est": 1,
+      "ok": true,
+      "t": 1798792338864
+     }
+    ]
    }
   },
   "food": [],
-  "ts": 1798791341133,
+  "ts": 1798792338869,
   "warm": [
    "m0",
    "m1",
