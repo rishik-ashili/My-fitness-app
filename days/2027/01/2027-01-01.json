@@ -1,0 +1,70 @@
+{
+ "date": "2027-01-01",
+ "day": "Day B",
+ "weight": null,
+ "eaten_kcal": 0,
+ "protein_g": 0,
+ "carbs_g": 0,
+ "fat_g": 0,
+ "food": [],
+ "workout": [
+  {
+   "name": "Wide-grip lat pulldown",
+   "id": "Wide-Grip_Lat_Pulldown",
+   "sets": [
+    "32.5 kg × 8",
+    "32.5 kg × 8",
+    "32.5 kg × 8"
+   ]
+  }
+ ],
+ "workout_kcal": 68,
+ "finished": false,
+ "raw": {
+  "key": "d-2027-01-01",
+  "date": "2027-01-01",
+  "sets": {
+   "B0": {
+    "id": "Wide-Grip_Lat_Pulldown",
+    "s": [
+     {
+      "w": "32.5",
+      "r": "8",
+      "est": 1,
+      "ok": true,
+      "t": 1798789628007
+     },
+     {
+      "w": "32.5",
+      "r": "8",
+      "est": 1,
+      "ok": true,
+      "t": 1798789813959
+     },
+     {
+      "w": "32.5",
+      "r": "8",
+      "est": 1,
+      "ok": true,
+      "t": 1798790080884
+     },
+     {
+      "w": "32.5"
+     }
+    ]
+   }
+  },
+  "food": [],
+  "ts": 1798790080911,
+  "warm": [
+   "m0",
+   "m1",
+   "m2",
+   "m3",
+   "m4",
+   "r0",
+   "r1"
+  ],
+  "t0": 1798789628007
+ }
+}
