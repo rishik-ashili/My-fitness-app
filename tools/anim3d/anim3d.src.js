@@ -7,7 +7,7 @@ import {
   TorusGeometry, CircleGeometry, Vector3, Quaternion, Euler, Color, CanvasTexture, SRGBColorSpace, NeutralToneMapping,
   PlaneGeometry, ShadowMaterial, PCFShadowMap
 } from 'three';
-import { BodyFigure, loadBody, bodyReady } from './bodyfig.js';
+import { muscleIds, BodyFigure, loadBody, bodyReady } from './bodyfig.js';
 export { loadBody, bodyReady };
 
 const V = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
@@ -448,8 +448,8 @@ function build(key, opts) {
   const rad = Math.max(size.y * 0.62, size.z * 0.5, size.x * 0.5, 0.75);
   const dist = rad / Math.tan(deg(15)) * (real ? 0.94 : 1.08);
   if (sun) { sun.position.set(ctr.x + 1.6, 4.2, ctr.z + 2.2); sun.target.position.set(ctr.x, 0.6, ctr.z); }
-  const BACK = ['la', 'mt', 'ut', 'rc', 'es', 'rd', 'tl', 'gl', 'hs', 'ca', 'so'], first = (opts.muscles || [])[0], a0 = a.az ?? 38;
-  const az = deg(real && BACK.includes(first) && Math.abs(a0) <= 45 && !props.includes('bench') && !props.includes('incline') && !props.some(n => /seat/.test(n)) && !['dip', 'pushup', 'goblet'].includes(key) ? 180 - a0 : a0), el = deg(a.el ?? 12);
+  const BACK = ['la', 'mt', 'ut', 'rc', 'es', 'rd', 'tl', 'gl', 'hs', 'ca', 'so'], first = (opts.muscles || [])[0], a0 = opts.az ?? a.az ?? 38;
+  const az = deg(real && BACK.includes(first) && Math.abs(a0) <= 45 && !props.includes('bench') && !props.includes('incline') && !props.some(n => /seat/.test(n)) && !['dip', 'pushup', 'goblet'].includes(key) ? 180 - a0 : a0), el = deg(opts.el ?? a.el ?? 12);
   if (real) { // tight framing: fit every joint (and the bar) inside the frame from this camera angle
     const fw = V(-Math.sin(az) * Math.cos(el), -Math.sin(el), -Math.cos(az) * Math.cos(el)), rt = V(Math.cos(az), 0, -Math.sin(az)), u = rt.clone().cross(fw);
     [0, 0.5, 1].forEach(t => { const po = a.f(t, t), J = solve(po, real); J.an.forEach((p, i) => pts.push(p.clone().add(J.ft[i].clone().multiplyScalar(0.2)), p.clone().setY(Math.max(0, p.y - 0.07))));
@@ -519,5 +519,22 @@ export function poster(key, eq, muscles, w = 160, h = 120, secondary, at, zoom) 
     const S = build(key, { eq, muscles, secondary, aspect: w / h }); if (zoom) S.dist *= zoom;
     const T = S.a.T || 3; frame(S, at != null ? T * at : S.a.cyc ? T * 0.3 : T * 0.47, S.az); posterR.render(S.scene, S.cam); S.fig.dispose?.(); S.sun?.shadow.dispose();
     return posters[id] = posterR.domElement.toDataURL('image/webp', 0.9);
+  } catch (e) { return ''; }
+}
+
+// the body coloured by how hard each muscle worked: levels is { muscle code: 0..1 }. Front and back, transparent background.
+const heats = {};
+export function heat(levels, back, w = 200, h = 380) {
+  if (!bodyReady()) return '';
+  const id = JSON.stringify(levels) + back + w + 'x' + h; if (heats[id]) return heats[id];
+  try {
+    poster('idle', '', [], 32, 32); // makes sure the still renderer exists
+    posterR.setSize(w, h, false); posterR.setClearColor(0xffffff, 0);
+    const S = build('idle', { eq: '', muscles: [], secondary: [], aspect: w / h, az: back ? 180 : 0, el: 3 }), u = S.fig.mat.userData.u;
+    for (const k in levels) for (const i of muscleIds([k])) u.uHot.value[i] = Math.max(u.uHot.value[i], levels[k] > 0 ? 0.22 + 0.78 * Math.min(1, levels[k]) : 0);
+    S.scene.traverse(o => { if (o.material?.isShadowMaterial) o.visible = false; });
+    frame(S, 0.01, S.az); posterR.render(S.scene, S.cam); S.fig.dispose?.(); S.sun?.shadow.dispose();
+    const ks = Object.keys(heats); if (ks.length > 12) delete heats[ks[0]];
+    return heats[id] = posterR.domElement.toDataURL('image/webp', 0.92);
   } catch (e) { return ''; }
 }

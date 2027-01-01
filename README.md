@@ -10,12 +10,35 @@ Your trainer app as a native Android app. It has the same screens as the web ver
 - **Private.** Logs stay in the app's own storage on your phone. Export and import a backup from Settings.
 - **The coach sees everything you log.** Gemini can look up every meal, set and weigh-in, and your chat is saved between sessions.
 
+## Progress: calendar and analytics
+
+The Progress tab has four views.
+
+- **Summary.** Workouts, week streak, this week against your plan, and a chart of duration, volume, reps, sets or workouts by week or month (tap a bar to read it). Below it: main exercises with their trend, newest records, and links to the monthly report, every exercise you've done and your all-time records.
+- **Calendar.** Month, whole year or all years. A filled day is a workout; dots mark food and weight; letters are what's planned. Tap a day to see or log its workout, food and weight, or to change what's planned. Swipe to change month.
+- **Muscles.** The 3D body coloured by how hard each muscle worked over 7 days, 4 weeks or 3 months, sets per muscle against the 10 to 20 a week that grows it, one muscle's last 8 weeks, and a balance chart against the period before.
+- **Body.** Weight with the month-end forecast, 10 tape measurements with history, calories for 14 days, maintenance and deficit.
+
+Open any workout to edit its sets, change its time, rename, repeat, share, save as a routine or delete it. Past days are read from the log itself, so changing your plan never changes your history. Hevy's leaderboards and feed are social features and are not here.
+
+## A coach that can use the whole app
+
+Ask in your own words and it does it: start, log, edit, finish or delete a workout on any date, build and organise routines, change the plan or one day, log food, weight and measurements, look through your history, analytics and records, open any screen, run timers and change settings. The chat button in the logger and on workout and report screens opens it over what you're doing.
+
+- Every change has **Undo these changes** under the reply. Deleting a workout or routine asks you first.
+- It can't read or change your Gemini key or GitHub token.
+- Each round trip to Gemini counts against the daily limit in Settings (40 to start with). A question usually takes one or two, an action two or three.
+
+## Suggestions
+
+Short suggestions appear on the tab where they help: an unfinished or missed workout, lifts ready for more weight, stuck lifts and deload weeks, muscles short on sets, protein still to eat with foods that fit, eating too little, losing weight too fast, a weigh-in that's due, exercises worth adding in Explore, the picker and the routine editor. Each has one tap to act and a cross to hide it for a while. They are worked out on the phone from your log and use no AI calls.
+
 ## Workout tab: your own routines
 
-- **Start empty workout** opens a blank session; add exercises as you go.
+- **Empty workout** opens a blank session; add exercises as you go.
 - **New routine** builds one from scratch: title, exercises, sets with weight and reps (or seconds, or minutes), rest and a note for each exercise, warm-up sets, and a folder.
 - **Folders** hold routines. Each routine's ⋯ menu can edit, duplicate, move, share, delete, or add it to your weekly plan as a day.
-- **Explore** has 6 ready-made programs (push pull legs, upper and lower, full body, dumbbells only, home with no equipment, fat loss with chest focus) and 12 single routines. Save one and change anything.
+- **Programs** has 6 ready-made programs (push pull legs, upper and lower, full body, dumbbells only, home with no equipment, fat loss with chest focus) and 12 single routines. Save one and change anything.
 - **Weekly plan** is the old Plan tab in full: your week, Days A to F, coach changes, undo, deload, warm-up and cool-down.
 - After a workout, **Save this workout as a routine** keeps what you did. The coach can build routines too.
 - The exercise picker has search, equipment and muscle filters, your recent exercises, several picks at once, and **Create** for your own exercise.
@@ -38,7 +61,7 @@ The app now looks and flows like Hevy, on a true black theme with an azure accen
 - **+ Add exercise** opens a quick search over all 1,400 exercises and drops one into the session.
 - Each exercise has a **⋯ menu** (details & 3D, replace, note, skip, remove), a **Rest** pill and a **Note** pill. Tap the exercise name to open its 3D/photo detail over the logger.
 - **Finish** writes a session report; **Discard** clears the day's logged sets. A personal-best on any set still fires a celebration.
-- **History**: the Progress tab now shows your finished workouts as Hevy-style cards (duration, volume, sets, PRs, top sets); tap one for the full report. A small profile header shows your workout count and streak.
+- **History**: finished workouts are on the Progress tab, in Summary and Calendar.
 
 Everything from before is intact — the calorie bank, AI coach, food and recipes, voice logging, lock-screen card and widget, 3D demos, session dial and custom styles — just restyled to match. The old one-exercise-at-a-time view is still there when you tap into a single exercise.
 
