@@ -10,6 +10,20 @@ Your trainer app as a native Android app. It has the same screens as the web ver
 - **Private.** Logs stay in the app's own storage on your phone. Export and import a backup from Settings.
 - **The coach sees everything you log.** Gemini can look up every meal, set and weigh-in, and your chat is saved between sessions.
 
+## Hevy-style workout logging
+
+The app now looks and flows like Hevy, on a clean dark theme with an azure accent (light mode kept).
+
+- **Start workout** on Today opens a full-session screen: a sticky bar with **Duration · Volume · Sets** and a blue **Finish**, then every exercise as a card with a **SET · PREVIOUS · KG · REPS · ✓** table. Ticking a set turns the row green and starts the rest timer.
+- **Previous** shows last session's set; tap it to copy those numbers in.
+- **+ Add set** per exercise; tap a set number to mark it a warm-up or remove it.
+- **+ Add exercise** opens a quick search over all 1,400 exercises and drops one into the session.
+- Each exercise has a **⋯ menu** (details & 3D, replace, note, skip, remove), a **Rest** pill and a **Note** pill. Tap the exercise name to open its 3D/photo detail over the logger.
+- **Finish** writes a session report; **Discard** clears the day's logged sets. A personal-best on any set still fires a celebration.
+- **History**: the Progress tab now shows your finished workouts as Hevy-style cards (duration, volume, sets, PRs, top sets); tap one for the full report. A small profile header shows your workout count and streak.
+
+Everything from before is intact — the calorie bank, AI coach, food and recipes, voice logging, lock-screen card and widget, 3D demos, session dial and custom styles — just restyled to match. The old one-exercise-at-a-time view is still there when you tap into a single exercise.
+
 ## Built around what gets in the way at the gym
 
 Surveys of gym-goers keep naming the same problems: no time, low energy, crowded gyms, not knowing what to do, logging that takes too long, and quitting after one bad week. Each feature below answers one of them.
