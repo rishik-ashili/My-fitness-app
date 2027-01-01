@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-31",
+ "day": "Day A",
+ "weight": null,
+ "eaten_kcal": 0,
+ "protein_g": 0,
+ "carbs_g": 0,
+ "fat_g": 0,
+ "food": [],
+ "workout": [],
+ "workout_kcal": 0,
+ "finished": false,
+ "raw": {
+  "key": "d-2026-12-31",
+  "date": "2026-12-31",
+  "sets": {},
+  "food": [],
+  "ts": 1798779710137,
+  "miss": "skip",
+  "skipAll": 1
+ }
+}
