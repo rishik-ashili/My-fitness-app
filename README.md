@@ -1,6 +1,6 @@
 # Lean & Chest Coach (Android)
 
-Your trainer app as a native Android app. It has the same screens as the web version (Today, Plan, Food, Progress and Coach), plus a few things the web version couldn't do:
+Your trainer app as a native Android app. It has the same screens as the web version (Today, Workout, Explore, Food, Progress and Coach), plus a few things the web version couldn't do:
 
 - **AI coach on Gemini.** It logs meals and weight, swaps exercises, sets working weights and answers questions. It also estimates calories from a typed meal.
 - **Reminders.** Daily workout (skipped on rest days), weigh-in and food-log notifications at times you choose.
@@ -10,9 +10,27 @@ Your trainer app as a native Android app. It has the same screens as the web ver
 - **Private.** Logs stay in the app's own storage on your phone. Export and import a backup from Settings.
 - **The coach sees everything you log.** Gemini can look up every meal, set and weigh-in, and your chat is saved between sessions.
 
+## Workout tab: your own routines
+
+- **Start empty workout** opens a blank session; add exercises as you go.
+- **New routine** builds one from scratch: title, exercises, sets with weight and reps (or seconds, or minutes), rest and a note for each exercise, warm-up sets, and a folder.
+- **Folders** hold routines. Each routine's ⋯ menu can edit, duplicate, move, share, delete, or add it to your weekly plan as a day.
+- **Explore** has 6 ready-made programs (push pull legs, upper and lower, full body, dumbbells only, home with no equipment, fat loss with chest focus) and 12 single routines. Save one and change anything.
+- **Weekly plan** is the old Plan tab in full: your week, Days A to F, coach changes, undo, deload, warm-up and cool-down.
+- After a workout, **Save this workout as a routine** keeps what you did. The coach can build routines too.
+- The exercise picker has search, equipment and muscle filters, your recent exercises, several picks at once, and **Create** for your own exercise.
+
+## Logged the right way
+
+Every exercise has a log type: weight and reps (800), reps only (342), time (163), minutes (47), body weight with optional added kg (26), or weight and time (23). Planks and other holds ask for seconds and have a timer; they never ask for kilos. Change any of them from the exercise's ⋯ menu, **Change how it's logged**.
+
+Main and helping muscles were set exercise by exercise with rules and hand corrections in `tools/audit/audit.py`. `tools/audit/finalize.py` writes them into the app's data.
+
+Each exercise screen has three tabs you can swipe between: **Log**, **History** (chart, personal records and every session) and **How to** (steps, your own note, form videos).
+
 ## Hevy-style workout logging
 
-The app now looks and flows like Hevy, on a clean dark theme with an azure accent (light mode kept).
+The app now looks and flows like Hevy, on a true black theme with an azure accent (light mode kept).
 
 - **Start workout** on Today opens a full-session screen: a sticky bar with **Duration · Volume · Sets** and a blue **Finish**, then every exercise as a card with a **SET · PREVIOUS · KG · REPS · ✓** table. Ticking a set turns the row green and starts the rest timer.
 - **Previous** shows last session's set; tap it to copy those numbers in.
@@ -42,7 +60,7 @@ Surveys of gym-goers keep naming the same problems: no time, low energy, crowded
 - **Lock screen card.** While you train, a notification shows the exercise, set and a rest countdown, with Set done, Skip and Voice buttons. It works with the app closed; actions are saved when you next open it.
 - **Spoken cues** when rest ends ("Rest over. Incline press, set 2 of 3, 22.5 kilos") and for new personal bests. Turn them off in Settings.
 - **Widget.** The main button logs the next set while a session is under way, a mic button starts voice logging, and the calorie bank shows next to calories. The widget can also be placed on the lock screen on phones and tablets that support lock-screen widgets.
-- **Gestures.** Swipe left or right between exercises and days, swipe a set right to tick it (left to undo), long-press an exercise for Skip, Do it later and Swap, and pull a sheet down to close it.
+- **Gestures.** Swipe the top or bottom bar of an exercise to move to the next one, swipe the session card to change day, swipe a set right to tick it (left to undo), long-press an exercise for Skip, Do it later and Swap, and pull a sheet down to close it.
 
 The 3D demos were checked against each exercise's own setup (lying, kneeling, all fours, seated, standing, hanging). 147 that didn't match now show photos, and 106 that only loosely match open on photos first (`tools/fix3d.py`).
 
@@ -57,7 +75,10 @@ A new **Explore** tab browses about 1,400 exercises by body part: Chest, Back, S
 
 ## 3D exercise demos
 
-Every exercise (except swimming) has a 3D demo. A mannequin performs the movement with the right equipment (bench, barbell, dumbbells, cables, pull-up bar, machines, treadmill, bike, rower) and the working muscles glow in today's plate colour as they contract. Drag to turn it. The demos are drawn on the phone with three.js, so they work offline. The exercise photos are still there: switch between **3D** and **Photos** on any demo.
+Each demo is a realistic 3D body moving through the exercise on a white stage, with the right equipment. The main muscles are red and the helping muscles a lighter red. You can drag to turn it, pause it, or switch to photos.
+
+- 1,262 of the 1,401 exercises have a moving demo. 94 of those only show a similar movement, so they open on photos first and say so. The other 139 show the muscles they work on a standing figure.
+- The body is the MakeHuman base mesh (CC0), reshaped and painted with a muscle map made for this app. Sources: `tools/body` and `tools/anim3d`.
 
 ## Timers, swaps and safer training
 
@@ -65,7 +86,7 @@ Every exercise (except swimming) has a 3D demo. A mannequin performs the movemen
 - **Machine taken?** Every exercise shows the same movement with other equipment (machine, cable, dumbbells, barbell, kettlebell, bodyweight, band). Swap for today only, or swap it in your plan.
 - **Injuries or sore spots** (Settings): lower back, knees, shoulders, wrists. Exercises that often bother them get a warning and gentler swaps, and the coach plans around them.
 - **Honest progression:** a set ticked without typing reps counts as the bottom of the range, so weight only goes up when you actually reach the top. If you're stuck at the same weight for 3 sessions, the app suggests taking about 10% off and building back up. Light weights go up by at most about 10%.
-- **Deload week** (Plan → Recovery): about half the sets at the same weights for 7 days. Suggested after about 5 weeks of training.
+- **Deload week** (Workout → Weekly plan → Recovery): about half the sets at the same weights for 7 days. Suggested after about 5 weeks of training.
 
 ## Gemini models
 
@@ -73,7 +94,7 @@ Every exercise (except swimming) has a 3D demo. A mannequin performs the movemen
 
 ## Customise your plan
 
-The Plan tab is a full editor:
+**Workout → Weekly plan** is a full editor:
 
 - **Your week.** Tap any weekday to choose which workout (or rest) it gets.
 - **Workouts.** Up to 6 days (A to F). Tap an exercise to change sets, reps, rest, weight or the form tip, move it, replace it or remove it. **Add exercise** searches 887 exercises (the original 100 have photos in the app; the rest load their photos online). You can also create your own.
@@ -82,7 +103,7 @@ The Plan tab is a full editor:
 - **Warm-up and cool-down.** Every workout starts with a warm-up built from that day's muscles: 3 minutes of easy cardio, 3–4 moving stretches (photos included) and two lighter ramp-up sets of the first lift. It ends with a few held stretches for the muscles you worked. Rest days get an 8-minute mobility routine. Both can be switched off on the Plan tab.
 - **Hard sets per week** shows the weekly volume per muscle, with your focus muscles highlighted.
 
-Each workout day has its own plate colour (Day A red, B blue, C yellow, D green, E black, F white). The whole app takes a soft tint of today's colour, and motion is kept to moments that mean something: progress bars and the calorie ring fill from where they were, plates slide onto the barbell as you finish exercises, ticked sets pop, sheets slide up, and finishing a workout gets a short burst of plate-coloured confetti. Reduce-motion in Android settings turns the movement off.
+Each workout day has its own plate colour (Day A red, B blue, C yellow, D green, E black, F white). Screens are plain black (or light grey in light mode), and motion is kept to moments that mean something: progress bars and the calorie ring fill from where they were, plates slide onto the barbell as you finish exercises, ticked sets pop, sheets slide up, and finishing a workout gets a short burst of plate-coloured confetti. Reduce-motion in Android settings turns the movement off.
 
 ## Food: Log, Explore, Cookbook
 
@@ -131,7 +152,7 @@ It can also look up any day in the last year in full, or any single exercise's h
 - Everything you log (food, sets, weights, settings, coach chat) is saved in one file in the app's private storage on your phone. It is not synced to a server.
 - **Updates keep your data.** Every build is signed with the same key (`app/debug.keystore`) and gets a higher version number, so a new APK installs over the old one and keeps everything.
 - **Uninstalling deletes the data.** Export a backup first (Settings → Your data). Android's own Google backup may also restore it on a new phone if backup is on, but you would need to paste your Gemini key again.
-- **Resources.** "Watch form videos on YouTube" on every exercise, and a Resources section on the Plan tab with lift tutorials, Indian food guides and the research sources.
+- **Resources.** "Watch form videos on YouTube" on every exercise, and a Resources section under Workout → Weekly plan with lift tutorials, Indian food guides and the research sources.
 
 ## Where to paste your Gemini API key
 
@@ -200,6 +221,7 @@ app/src/main/
 ## Credits
 
 - Exercise metadata (MET values, movement patterns, aliases) from [MoveKit](https://movekit.com), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). No MoveKit videos are included.
+- 3D body: [MakeHuman / MPFB](https://github.com/makehumancommunity/mpfb2) base mesh, CC0 1.0.
 - 3D rendering: [three.js](https://threejs.org) (MIT).
 
 - Exercise photos and steps: Free Exercise DB (https://github.com/yuhonas/free-exercise-db), public domain (Unlicense).

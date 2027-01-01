@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+:root{--dm:#C42B22;--surf2:#E2E6EB}body{margin:0;font:12px sans-serif;background:#ECEFF2;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:0}
+figure{margin:0;background:#fff;border-radius:8px;text-align:center}img{width:100%;display:block}figcaption{padding:2px}
+</style></head><body><script src="anim3d.js"></script><script>
+const EQ={bench:'barbell',incline:'dumbbell',decline:'barbell',chestpress:'machine',ohp:'barbell',ohp_seated:'dumbbell',fly:'dumbbell',cablefly:'cable',pecdeck:'machine',row:'barbell',row_seated:'cable',pulldown:'cable',pullup:'',facepull:'cable',uprow:'barbell',rearfly:'dumbbell',shrug:'dumbbell',curl:'dumbbell',curl_seated:'dumbbell',pushdown:'cable',trioh:'dumbbell',skull:'barbell',kickback:'dumbbell',latraise:'dumbbell',frontraise:'dumbbell',squat:'barbell',frontsquat:'barbell',goblet:'kettlebell',deadlift:'barbell',rdl:'barbell',goodmorning:'barbell',hipthrust:'barbell',lunge:'dumbbell',stepup:'dumbbell',latlunge:'',carry:'dumbbell',swing:'kettlebell',thruster:'barbell',woodchop:'cable',cablecrunch:'cable',wristcurl:'barbell',calf:'',hacksquat:'machine',pullover:'dumbbell',hammer:'dumbbell',sidebend:'dumbbell',sapull:'cable',pallof:'cable',twist:'dumbbell'};
+const keys=(new URLSearchParams(location.search).get('k')||Object.keys(Anim3D.ANIMS).join(',')).split(',');
+const Q=new URLSearchParams(location.search);const phs=(Q.get('p')||'0.02,0.47').split(',').map(Number);const W=+(Q.get('w')||200),H=+(Q.get('h')||150);
+(async()=>{const ok=await Anim3D.loadBody('');document.title='body '+ok;const MU=Q.get('m')?Q.get('m').split(','):null;const DEF={bench:'chest',row:'lats'};
+for(const k of keys)for(const ph of phs){const f=document.createElement('figure');const im=new Image();im.src=Anim3D.poster(k,EQ[k]||'',MU||['chest','triceps','lats','quadriceps','biceps'],W,H,['shoulders','hamstrings','abdominals'],ph);f.append(im);const c=document.createElement('figcaption');c.textContent=k+' '+ph;f.append(c);document.body.append(f)}document.title='done'})();
+</script></body></html>
