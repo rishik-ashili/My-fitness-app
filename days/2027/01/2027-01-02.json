@@ -74,6 +74,7 @@
    "name": "Ab wheel rollout",
    "id": "Ab_Roller",
    "sets": [
+    "8 reps",
     "8 reps"
    ]
   },
@@ -93,7 +94,7 @@
    ]
   }
  ],
- "workout_kcal": 515,
+ "workout_kcal": 521,
  "finished": false,
  "raw": {
   "key": "d-2027-01-02",
@@ -299,12 +300,18 @@
       "r": "8",
       "ok": true,
       "t": 1798888007582
+     },
+     {
+      "r": "8",
+      "est": 1,
+      "ok": true,
+      "t": 1798888098192
      }
     ]
    }
   },
   "food": [],
-  "ts": 1798888007610,
+  "ts": 1798888098206,
   "t0": 1798880605298
  }
 }
