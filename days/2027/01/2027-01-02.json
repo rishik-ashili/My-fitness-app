@@ -1,0 +1,42 @@
+{
+ "date": "2027-01-02",
+ "day": "Day C",
+ "weight": null,
+ "eaten_kcal": 0,
+ "protein_g": 0,
+ "carbs_g": 0,
+ "fat_g": 0,
+ "food": [],
+ "workout": [
+  {
+   "name": "Barbell back squat",
+   "id": "Barbell_Squat",
+   "sets": [
+    "40 kg × 6"
+   ]
+  }
+ ],
+ "workout_kcal": 56,
+ "finished": false,
+ "raw": {
+  "key": "d-2027-01-02",
+  "date": "2027-01-02",
+  "sets": {
+   "C0": {
+    "id": "Barbell_Squat",
+    "s": [
+     {
+      "w": "40",
+      "r": "6",
+      "est": 1,
+      "ok": true,
+      "t": 1798880605298
+     }
+    ]
+   }
+  },
+  "food": [],
+  "ts": 1798880605318,
+  "t0": 1798880605298
+ }
+}
