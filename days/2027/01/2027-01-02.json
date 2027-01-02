@@ -35,9 +35,16 @@
     "60 kg × 10",
     "60 kg × 10"
    ]
+  },
+  {
+   "name": "Dumbbell walking lunge",
+   "id": "Dumbbell_Lunges",
+   "sets": [
+    "8 kg × 10"
+   ]
   }
  ],
- "workout_kcal": 232,
+ "workout_kcal": 245,
  "finished": false,
  "raw": {
   "key": "d-2027-01-02",
@@ -125,10 +132,21 @@
       "t": 1798882664092
      }
     ]
+   },
+   "C3": {
+    "id": "Dumbbell_Lunges",
+    "s": [
+     {
+      "w": "8",
+      "r": "10",
+      "ok": true,
+      "t": 1798885741538
+     }
+    ]
    }
   },
   "food": [],
-  "ts": 1798882811747,
+  "ts": 1798885741600,
   "t0": 1798880605298
  }
 }
