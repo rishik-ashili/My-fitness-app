@@ -57,7 +57,32 @@
    "name": "Feet-elevated push-ups (chest finisher)",
    "id": "Push-Ups_With_Feet_Elevated",
    "sets": [
+    "10 reps",
     "10 reps"
+   ]
+  },
+  {
+   "name": "Standing calf raise",
+   "id": "Standing_Calf_Raises",
+   "sets": [
+    "40 kg × 12",
+    "40 kg × 12",
+    "40 kg × 12"
+   ]
+  },
+  {
+   "name": "Ab wheel rollout",
+   "id": "Ab_Roller",
+   "sets": [
+    "8 reps"
+   ]
+  },
+  {
+   "name": "Side plank",
+   "id": "Side_Bridge",
+   "sets": [
+    "30 s",
+    "30 s"
    ]
   },
   {
@@ -68,7 +93,7 @@
    ]
   }
  ],
- "workout_kcal": 466,
+ "workout_kcal": 515,
  "finished": false,
  "raw": {
   "key": "d-2027-01-02",
@@ -218,12 +243,68 @@
       "r": "10",
       "ok": true,
       "t": 1798887054258
+     },
+     {
+      "r": "10",
+      "ok": true,
+      "t": 1798887125722
+     }
+    ]
+   },
+   "C6": {
+    "id": "Standing_Calf_Raises",
+    "s": [
+     {
+      "w": "40",
+      "r": "12",
+      "est": 1,
+      "ok": true,
+      "t": 1798887240940
+     },
+     {
+      "w": "40",
+      "r": "12",
+      "est": 1,
+      "ok": true,
+      "t": 1798887543823
+     },
+     {
+      "w": "40",
+      "r": "12",
+      "est": 1,
+      "ok": true,
+      "t": 1798887544043
+     }
+    ]
+   },
+   "C8": {
+    "id": "Side_Bridge",
+    "s": [
+     {
+      "r": "30",
+      "ok": true,
+      "t": 1798887659827
+     },
+     {
+      "r": "30",
+      "ok": true,
+      "t": 1798887786207
+     }
+    ]
+   },
+   "C7": {
+    "id": "Ab_Roller",
+    "s": [
+     {
+      "r": "8",
+      "ok": true,
+      "t": 1798888007582
      }
     ]
    }
   },
   "food": [],
-  "ts": 1798887054271,
+  "ts": 1798888007610,
   "t0": 1798880605298
  }
 }
