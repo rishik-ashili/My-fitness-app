@@ -43,9 +43,32 @@
     "8 kg × 10",
     "8 kg × 10"
    ]
+  },
+  {
+   "name": "Lying leg curl",
+   "id": "Lying_Leg_Curls",
+   "sets": [
+    "40 kg × 10",
+    "40 kg × 10",
+    "40 kg × 10"
+   ]
+  },
+  {
+   "name": "Feet-elevated push-ups (chest finisher)",
+   "id": "Push-Ups_With_Feet_Elevated",
+   "sets": [
+    "10 reps"
+   ]
+  },
+  {
+   "name": "Stair climber, steady",
+   "id": "Stairmaster",
+   "sets": [
+    "18 min"
+   ]
   }
  ],
- "workout_kcal": 259,
+ "workout_kcal": 466,
  "finished": false,
  "raw": {
   "key": "d-2027-01-02",
@@ -150,10 +173,57 @@
       "t": 1798885930698
      }
     ]
+   },
+   "C4": {
+    "id": "Lying_Leg_Curls",
+    "s": [
+     {
+      "w": "40",
+      "r": "10",
+      "est": 1,
+      "ok": true,
+      "t": 1798886308776
+     },
+     {
+      "w": "40",
+      "r": "10",
+      "est": 1,
+      "ok": true,
+      "t": 1798886521608
+     },
+     {
+      "w": "40",
+      "r": "10",
+      "est": 1,
+      "ok": true,
+      "t": 1798886742451
+     }
+    ]
+   },
+   "C9": {
+    "id": "Stairmaster",
+    "s": [
+     {
+      "m": "18",
+      "note": "",
+      "ok": true,
+      "t": 1798886764416
+     }
+    ]
+   },
+   "C5": {
+    "id": "Push-Ups_With_Feet_Elevated",
+    "s": [
+     {
+      "r": "10",
+      "ok": true,
+      "t": 1798887054258
+     }
+    ]
    }
   },
   "food": [],
-  "ts": 1798885930720,
+  "ts": 1798887054271,
   "t0": 1798880605298
  }
 }
